@@ -1,0 +1,71 @@
+.plans {
+  display: grid;
+  gap: 16px;
+}
+
+.quote__form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 0 16px;
+  margin-top: 16px;
+}
+
+.quote__actions {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.quote__note {
+  margin: 0 0 16px;
+  padding: 12px;
+  border-radius: 8px;
+  background: var(--mat-sys-surface-container-high);
+  color: var(--mat-sys-on-surface);
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+
+.quote__result {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+  margin: 16px 0 0;
+
+  div {
+    padding: 16px;
+    border-radius: 12px;
+    background: var(--mat-sys-surface-container);
+  }
+
+  dt {
+    margin: 0 0 4px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--mat-sys-on-surface-variant);
+  }
+
+  dd {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--mat-sys-on-surface);
+    overflow-wrap: anywhere;
+  }
+}
+
+.quote__result .quote__total {
+  background: var(--mat-sys-primary-container);
+
+  dt,
+  dd {
+    color: var(--mat-sys-on-primary-container);
+  }
+
+  dd {
+    font-size: 1.375rem;
+    font-weight: 700;
+  }
+}

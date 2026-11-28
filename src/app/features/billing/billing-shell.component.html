@@ -1,0 +1,26 @@
+<section class="page">
+  <header class="page__header">
+    <h1 class="page__title">Billing</h1>
+    <p class="page__subtitle">
+      B2B billing of SpotGo: subscriptions, plans, electronic documents and balances. Query only.
+    </p>
+  </header>
+
+  <nav mat-tab-nav-bar [tabPanel]="panel" class="billing__tabs" aria-label="Billing sections">
+    @for (tab of tabs; track tab.link) {
+      <a
+        mat-tab-link
+        [routerLink]="tab.link"
+        routerLinkActive
+        #rla="routerLinkActive"
+        [active]="rla.isActive"
+      >
+        {{ tab.label }}
+      </a>
+    }
+  </nav>
+
+  <mat-tab-nav-panel #panel class="billing__panel">
+    <router-outlet />
+  </mat-tab-nav-panel>
+</section>

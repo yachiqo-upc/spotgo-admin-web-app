@@ -1,0 +1,138 @@
+<mat-card class="panel">
+  <mat-card-content>
+    @if (!loading() && !error()) {
+      <dl class="billing__stats">
+        <div>
+          <dt>Active subscriptions</dt>
+          <dd>{{ summary().activeCount }}</dd>
+        </div>
+        <div>
+          <dt>Monthly recurring (active)</dt>
+          <dd>{{ money(summary().monthlyRecurring) }}</dd>
+        </div>
+        <div>
+          <dt>Past due</dt>
+          <dd>{{ summary().pastDueCount }}</dd>
+        </div>
+      </dl>
+    }
+
+    <div class="billing__filters">
+      <mat-form-field appearance="outline" class="billing__search">
+        <mat-label>Search</mat-label>
+        <input
+          matInput
+          type="search"
+          placeholder="Tenant, plan or subscription ID"
+          [value]="query()"
+          (input)="onQueryChange($any($event.target).value)"
+        />
+        <mat-icon matSuffix aria-hidden="true">search</mat-icon>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="billing__select">
+        <mat-label>Status</mat-label>
+        <mat-select [value]="statusFilter()" (selectionChange)="onStatusFilterChange($event.value)">
+          <mat-option value="ALL">All</mat-option>
+          @for (status of statuses; track status) {
+            <mat-option [value]="status">{{ statusLabel(status) }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    </div>
+
+    @if (loading()) {
+      <div class="billing__state" role="status">
+        <mat-spinner diameter="40" />
+        <p>Loading subscriptions…</p>
+      </div>
+    } @else if (error(); as message) {
+      <div class="billing__state billing__state--error" role="alert">
+        <mat-icon aria-hidden="true">error_outline</mat-icon>
+        <p>{{ message }}</p>
+        <button mat-stroked-button type="button" (click)="reload()">Retry</button>
+      </div>
+    } @else if (filtered().length === 0) {
+      <div class="billing__state">
+        <mat-icon aria-hidden="true">receipt_long</mat-icon>
+        <p>
+          {{
+            subscriptions().length === 0
+              ? 'There are no subscriptions yet.'
+              : 'No subscriptions match the current filters.'
+          }}
+        </p>
+      </div>
+    } @else {
+      <div class="billing__table-wrap">
+        <table mat-table [dataSource]="filtered()" class="billing__table">
+          <ng-container matColumnDef="tenant">
+            <th mat-header-cell *matHeaderCellDef>Tenant</th>
+            <td mat-cell *matCellDef="let subscription">
+              <a class="billing__link" [routerLink]="['/tenants', subscription.tenantId]">
+                {{ tenantName(subscription) }}
+              </a>
+              <span class="billing__id">{{ subscription.subscriptionId }}</span>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="plan">
+            <th mat-header-cell *matHeaderCellDef>Plan</th>
+            <td mat-cell *matCellDef="let subscription">
+              <span class="billing__strong">{{ planLabel(subscription.plan.code) }}</span>
+              <span class="billing__muted">
+                {{ monthsLabel(subscription.plan.billing_period_months) }}
+              </span>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="spots">
+            <th mat-header-cell *matHeaderCellDef class="billing__num">Spots billed</th>
+            <td mat-cell *matCellDef="let subscription" class="billing__num">
+              {{ subscription.plan.parking_spot_count }}
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="monthly">
+            <th mat-header-cell *matHeaderCellDef class="billing__num">Per month</th>
+            <td mat-cell *matCellDef="let subscription" class="billing__num">
+              {{ money(monthly(subscription.plan)) }}
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="total">
+            <th mat-header-cell *matHeaderCellDef class="billing__num">Period total</th>
+            <td mat-cell *matCellDef="let subscription" class="billing__num">
+              {{ money(total(subscription.plan)) }}
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="period">
+            <th mat-header-cell *matHeaderCellDef>Period</th>
+            <td mat-cell *matCellDef="let subscription">
+              {{ subscription.startAt | date: 'mediumDate' : 'UTC' }} →
+              {{ subscription.endAt | date: 'mediumDate' : 'UTC' }}
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="status">
+            <th mat-header-cell *matHeaderCellDef>Status</th>
+            <td mat-cell *matCellDef="let subscription">
+              <app-status-chip
+                [label]="statusLabel(subscription.status)"
+                [tone]="statusTone(subscription.status)"
+              />
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+        </table>
+      </div>
+
+      <p class="billing__count" role="status">
+        {{ filtered().length }} of {{ subscriptions().length }} subscriptions
+      </p>
+    }
+  </mat-card-content>
+</mat-card>
