@@ -1,0 +1,155 @@
+:host {
+  display: block;
+}
+
+.signin {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: 24px;
+  background:
+    radial-gradient(1200px 640px at 50% -15%, rgba(255, 216, 77, 0.1), transparent 62%),
+    var(--mat-sys-surface);
+}
+
+.signin__inner {
+  width: 100%;
+  max-width: 420px;
+}
+
+/* --- Brand ---------------------------------------------------------------- */
+
+.signin__brand {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.signin__logo {
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+}
+
+.signin__wordmark {
+  font-size: 1.125rem;
+  font-weight: 500;
+  color: var(--mat-sys-on-surface);
+
+  strong {
+    font-weight: 800;
+    color: var(--mat-sys-primary);
+  }
+}
+
+/* --- Card ----------------------------------------------------------------- */
+
+.signin__card {
+  background: var(--mat-sys-surface-container);
+}
+
+.signin__hint {
+  margin: 0 0 16px;
+  color: var(--mat-sys-on-surface-variant);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.signin__form {
+  display: flex;
+  flex-direction: column;
+}
+
+.signin__alert {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0 0 16px;
+  padding: 12px;
+  border-radius: 8px;
+  background: var(--mat-sys-error-container);
+  color: var(--mat-sys-on-error-container);
+  font-size: 0.875rem;
+  line-height: 1.4;
+
+  mat-icon {
+    flex-shrink: 0;
+    font-size: 20px;
+    width: 20px;
+    height: 20px;
+  }
+}
+
+.signin__submit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+}
+
+/* --- Seeded accounts ------------------------------------------------------ */
+
+.signin__demo {
+  margin-top: 24px;
+  padding: 16px;
+  border: 1px dashed var(--mat-sys-outline-variant);
+  border-radius: 12px;
+  background: var(--mat-sys-surface-container-low);
+}
+
+.signin__demo-title {
+  margin: 0 0 12px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.signin__demo-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.signin__demo-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 0;
+  font-size: 0.8125rem;
+  color: var(--mat-sys-on-surface);
+}
+
+.signin__demo-role {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--mat-sys-secondary-container);
+  color: var(--mat-sys-on-secondary-container);
+  font-size: 0.688rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+}
+
+.signin__demo-item code {
+  font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+  font-size: 0.8125rem;
+  color: var(--mat-sys-on-surface);
+}
+
+.signin__demo-dot {
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.signin__demo-note {
+  margin: 12px 0 0;
+  font-size: 0.75rem;
+  line-height: 1.5;
+  color: var(--mat-sys-on-surface-variant);
+}
