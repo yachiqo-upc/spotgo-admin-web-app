@@ -1,0 +1,110 @@
+<section class="page">
+  <header class="page__header">
+    <h1 class="page__title">Audit log</h1>
+    <p class="page__subtitle">
+      Security and administration events. Entries never contain passwords or tokens.
+    </p>
+  </header>
+
+  <mat-card class="panel">
+    <mat-card-content>
+      <div class="audit__filters">
+        <mat-form-field appearance="outline" class="audit__account">
+          <mat-label>Account</mat-label>
+          <mat-select [value]="accountId()" (selectionChange)="onAccountChange($event.value)">
+            <mat-option [value]="allAccounts">All accounts</mat-option>
+            @for (account of accounts(); track account.accountId) {
+              <mat-option [value]="account.accountId">{{ account.email }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+
+        <button mat-stroked-button type="button" class="audit__refresh" (click)="load()">
+          <mat-icon aria-hidden="true">refresh</mat-icon>
+          <span>Refresh</span>
+        </button>
+      </div>
+
+      @if (loading()) {
+        <div class="audit__state" role="status">
+          <mat-spinner diameter="40" />
+          <p>Loading audit entries…</p>
+        </div>
+      } @else if (error(); as message) {
+        <div class="audit__state audit__state--error" role="alert">
+          <mat-icon aria-hidden="true">error_outline</mat-icon>
+          <p>{{ message }}</p>
+          <button mat-stroked-button type="button" (click)="load()">Retry</button>
+        </div>
+      } @else if (entries().length === 0) {
+        <div class="audit__state">
+          <mat-icon aria-hidden="true">history</mat-icon>
+          <p>No audit entries match the current filter.</p>
+        </div>
+      } @else {
+        <div class="audit__table-wrap">
+          <table mat-table [dataSource]="entries()" class="audit__table">
+            <ng-container matColumnDef="occurredAt">
+              <th mat-header-cell *matHeaderCellDef>Date</th>
+              <td mat-cell *matCellDef="let entry">{{ entry.occurredAt | date: 'medium' }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="account">
+              <th mat-header-cell *matHeaderCellDef>Account</th>
+              <td mat-cell *matCellDef="let entry">
+                @if (entry.accountId) {
+                  <a class="audit__link" [routerLink]="['/accounts', entry.accountId]">
+                    {{ accountLabel(entry) }}
+                  </a>
+                } @else {
+                  <span class="audit__muted">{{ accountLabel(entry) }}</span>
+                }
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="action">
+              <th mat-header-cell *matHeaderCellDef>Action</th>
+              <td mat-cell *matCellDef="let entry">
+                {{ humanize(entry.action) }}
+                <span class="audit__code">{{ entry.action }}</span>
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="result">
+              <th mat-header-cell *matHeaderCellDef>Result</th>
+              <td mat-cell *matCellDef="let entry">
+                <app-status-chip [label]="entry.result" [tone]="resultTone(entry.result)" />
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="source">
+              <th mat-header-cell *matHeaderCellDef>Source</th>
+              <td mat-cell *matCellDef="let entry">{{ entry.source }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="correlationId">
+              <th mat-header-cell *matHeaderCellDef>Correlation ID</th>
+              <td mat-cell *matCellDef="let entry">
+                <span class="audit__code">{{ entry.correlationId }}</span>
+              </td>
+            </ng-container>
+
+            <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+            <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+          </table>
+        </div>
+      }
+
+      <mat-paginator
+        [length]="totalElements()"
+        [pageIndex]="pageIndex()"
+        [pageSize]="pageSize()"
+        [pageSizeOptions]="pageSizeOptions"
+        [disabled]="loading()"
+        showFirstLastButtons
+        aria-label="Audit log pages"
+        (page)="onPage($event)"
+      />
+    </mat-card-content>
+  </mat-card>
+</section>
