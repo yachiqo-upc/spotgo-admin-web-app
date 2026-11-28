@@ -1,0 +1,174 @@
+:host {
+  display: block;
+  height: 100%;
+}
+
+.shell {
+  height: 100%;
+}
+
+/* --- Sidenav ------------------------------------------------------------- */
+
+.shell__sidenav {
+  width: 264px;
+  max-width: 85vw;
+}
+
+.shell__brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 24px 16px 16px;
+}
+
+.shell__brand-logo {
+  width: 36px;
+  height: 36px;
+  object-fit: contain;
+}
+
+.shell__brand-name {
+  font-size: 1rem;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  color: var(--mat-sys-on-surface);
+
+  strong {
+    font-weight: 800;
+    color: var(--mat-sys-primary);
+  }
+}
+
+.shell__nav {
+  display: block;
+}
+
+.shell__nav-pending {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.shell__nav-badge {
+  font-size: 0.688rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.is-active {
+  background-color: var(--mat-sys-secondary-container);
+  color: var(--mat-sys-on-secondary-container);
+}
+
+.shell__sidenav-footer {
+  padding: 16px;
+}
+
+.shell__role {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--mat-sys-surface-container-high);
+  color: var(--mat-sys-on-surface-variant);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+/* --- Toolbar ------------------------------------------------------------- */
+
+.shell__toolbar {
+  gap: 8px;
+  background: var(--mat-sys-surface-container);
+  color: var(--mat-sys-on-surface);
+}
+
+.shell__toolbar-title {
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.shell__spacer {
+  flex: 1;
+}
+
+.shell__toolbar-badge {
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--mat-sys-primary-container);
+  color: var(--mat-sys-on-primary-container);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+/* --- User menu ------------------------------------------------------------ */
+
+.shell__user {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 240px;
+  padding: 4px 8px 4px 4px;
+  border-radius: 999px;
+
+  mat-icon {
+    font-size: 20px;
+    width: 20px;
+    height: 20px;
+    color: var(--mat-sys-on-surface-variant);
+  }
+}
+
+.shell__user-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--mat-sys-primary-container);
+  color: var(--mat-sys-on-primary-container);
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.shell__user-email {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.875rem;
+  color: var(--mat-sys-on-surface);
+}
+
+.shell__user-card {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-height: auto;
+  padding-top: 12px;
+  padding-bottom: 12px;
+  cursor: default;
+}
+
+.shell__user-card-email {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--mat-sys-on-surface);
+}
+
+.shell__user-card-role {
+  font-size: 0.75rem;
+  letter-spacing: 0.03em;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+/* --- Routed content ------------------------------------------------------ */
+
+.shell__main {
+  min-height: calc(100% - 64px);
+}

@@ -1,0 +1,186 @@
+@use '@angular/material' as mat;
+
+// ---------------------------------------------------------------------------
+// SpotGo design tokens — Style Guidelines (Capítulo III, Solution UI/UX Design)
+//   base      #0F0D17   action   #FFD84D   blocks    #263044
+//   available #44E38B   error    #FF5D68   text      #F7F5FA
+//   typography Plus Jakarta Sans · spacing scale multiple of 4 (24 on desktop)
+// ---------------------------------------------------------------------------
+:root {
+  /* Raw SpotGo brand colours, available to every component. */
+  --spotgo-base: #0f0d17;
+  --spotgo-block: #263044;
+  --spotgo-action: #ffd84d;
+  --spotgo-available: #44e38b;
+  --spotgo-error: #ff5d68;
+  --spotgo-text: #f7f5fa;
+
+  color-scheme: dark;
+
+  // Angular Material 3 system variables. Only `mat.theme()` is used (no
+  // `all-component-themes`), so every component token falls back to the
+  // `--mat-sys-*` values overridden below. That keeps the SpotGo palette as the
+  // single source of truth for Material components.
+  @include mat.theme((
+    color: (
+      theme-type: dark,
+      primary: mat.$yellow-palette,
+      tertiary: mat.$green-palette,
+    ),
+    typography: (
+      plain-family: 'Plus Jakarta Sans',
+      brand-family: 'Plus Jakarta Sans',
+      bold-weight: 700,
+      medium-weight: 600,
+      regular-weight: 400,
+    ),
+    density: (scale: 0),
+  ));
+
+  // --- SpotGo colour overrides ---------------------------------------------
+  --mat-sys-primary: var(--spotgo-action);
+  --mat-sys-on-primary: var(--spotgo-base);
+  --mat-sys-primary-container: #4a3c00;
+  --mat-sys-on-primary-container: #ffe9a6;
+  --mat-sys-primary-fixed: #ffe9a6;
+  --mat-sys-primary-fixed-dim: var(--spotgo-action);
+  --mat-sys-on-primary-fixed: #2b2200;
+  --mat-sys-on-primary-fixed-variant: #4a3c00;
+
+  --mat-sys-secondary: #b8c2d8;
+  --mat-sys-on-secondary: #10172a;
+  --mat-sys-secondary-container: #33415c;
+  --mat-sys-on-secondary-container: #dbe4fa;
+  --mat-sys-secondary-fixed: #dbe4fa;
+  --mat-sys-secondary-fixed-dim: #b8c2d8;
+  --mat-sys-on-secondary-fixed: #0b1120;
+  --mat-sys-on-secondary-fixed-variant: #33415c;
+
+  --mat-sys-tertiary: #6fedad;
+  --mat-sys-on-tertiary: #00281a;
+  --mat-sys-tertiary-container: #0b4b34;
+  --mat-sys-on-tertiary-container: #8ff6c6;
+  --mat-sys-tertiary-fixed: #8ff6c6;
+  --mat-sys-tertiary-fixed-dim: #6fedad;
+  --mat-sys-on-tertiary-fixed: #002013;
+  --mat-sys-on-tertiary-fixed-variant: #0b4b34;
+
+  --mat-sys-error: var(--spotgo-error);
+  --mat-sys-on-error: #3b0008;
+  --mat-sys-error-container: #5c0011;
+  --mat-sys-on-error-container: #ffdad9;
+
+  --mat-sys-surface: var(--spotgo-base);
+  --mat-sys-surface-dim: var(--spotgo-base);
+  --mat-sys-surface-bright: #35323f;
+  --mat-sys-surface-container-lowest: #0a0910;
+  --mat-sys-surface-container-low: #14121c;
+  --mat-sys-surface-container: #1a1824;
+  --mat-sys-surface-container-high: var(--spotgo-block);
+  --mat-sys-surface-container-highest: #2f3a50;
+  --mat-sys-surface-variant: var(--spotgo-block);
+  --mat-sys-surface-tint: var(--spotgo-action);
+
+  --mat-sys-background: var(--spotgo-base);
+  --mat-sys-on-background: var(--spotgo-text);
+  --mat-sys-on-surface: var(--spotgo-text);
+  --mat-sys-on-surface-variant: #c6c2d0;
+  --mat-sys-outline: #8b8798;
+  --mat-sys-outline-variant: #3a3748;
+
+  --mat-sys-inverse-surface: #e7e4ee;
+  --mat-sys-inverse-on-surface: #1a1824;
+  --mat-sys-inverse-primary: #8a7300;
+
+  --mat-sys-shadow: #000000;
+  --mat-sys-scrim: #000000;
+}
+
+// ---------------------------------------------------------------------------
+// Base document
+// ---------------------------------------------------------------------------
+html,
+body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background-color: var(--mat-sys-surface);
+  color: var(--mat-sys-on-surface);
+  font-family: 'Plus Jakarta Sans', 'Segoe UI', sans-serif;
+  font-size: var(--mat-sys-body-medium-size);
+  line-height: var(--mat-sys-body-medium-line-height);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+app-root {
+  display: block;
+  height: 100%;
+}
+
+// Angular Material applies the `material-icons` font set class to `<mat-icon>`
+// by default but does not ship the font-face rules itself.
+.material-icons {
+  font-family: 'Material Icons';
+  font-weight: normal;
+  font-style: normal;
+  display: inline-block;
+  line-height: 1;
+  text-transform: none;
+  letter-spacing: normal;
+  word-wrap: normal;
+  white-space: nowrap;
+  direction: ltr;
+  font-feature-settings: 'liga';
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+// Keyboard focus must stay visible on the dark surface (WCAG 2.4.7).
+:focus-visible {
+  outline: 2px solid var(--mat-sys-primary);
+  outline-offset: 2px;
+}
+
+// Scrollbars tuned to the dark palette.
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--mat-sys-surface-container-lowest);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--mat-sys-outline-variant);
+  border-radius: 8px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--mat-sys-outline);
+}
+
+// Shared page building blocks (spacing is a multiple of 4).
+.page {
+  padding: 24px;
+}
+
+.page__header {
+  margin-bottom: 24px;
+}
+
+.page__title {
+  margin: 0 0 4px;
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 2.25rem;
+}
+
+.page__subtitle {
+  margin: 0;
+  color: var(--mat-sys-on-surface-variant);
+}
