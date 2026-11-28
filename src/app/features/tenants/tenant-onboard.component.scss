@@ -1,0 +1,133 @@
+:host {
+  display: block;
+}
+
+.onboard {
+  max-width: 880px;
+}
+
+.onboard__stepper {
+  // Stepper headers scroll horizontally instead of overflowing the card.
+  overflow-x: auto;
+}
+
+.onboard__form {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-top: 16px;
+  max-width: 640px;
+}
+
+.onboard__step-title {
+  margin: 0 0 4px;
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+.onboard__subtitle {
+  margin: 16px 0 4px;
+  font-size: 0.813rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.onboard__hint {
+  margin: 0 0 16px;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--mat-sys-on-surface-variant);
+
+  code {
+    font-size: 0.8125rem;
+    color: var(--mat-sys-on-surface);
+  }
+}
+
+.onboard__row {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+
+  mat-form-field {
+    flex: 1 1 220px;
+  }
+}
+
+.onboard__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.onboard__summary {
+  margin: 0 0 16px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px;
+
+  dt {
+    margin: 0 0 4px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--mat-sys-on-surface-variant);
+  }
+
+  dd {
+    margin: 0;
+    color: var(--mat-sys-on-surface);
+    overflow-wrap: anywhere;
+  }
+}
+
+.onboard__confirm {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.onboard__checkbox {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--mat-sys-outline-variant);
+  border-radius: 8px;
+  background: var(--mat-sys-surface-container-low);
+  font-size: 0.938rem;
+  line-height: 1.5;
+  cursor: pointer;
+
+  input {
+    margin-top: 4px;
+    accent-color: var(--mat-sys-primary);
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+  }
+}
+
+.onboard__alert {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+  padding: 12px;
+  border-radius: 8px;
+  background: var(--mat-sys-error-container);
+  color: var(--mat-sys-on-error-container);
+  font-size: 0.875rem;
+  line-height: 1.4;
+
+  mat-icon {
+    flex-shrink: 0;
+    font-size: 20px;
+    width: 20px;
+    height: 20px;
+  }
+}

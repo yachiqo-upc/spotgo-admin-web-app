@@ -1,0 +1,87 @@
+<mat-card class="panel">
+  <mat-card-content>
+    @if (loading()) {
+      <div class="billing__state" role="status">
+        <mat-spinner diameter="40" />
+        <p>Loading outstanding balances…</p>
+      </div>
+    } @else if (error(); as message) {
+      <div class="billing__state billing__state--error" role="alert">
+        <mat-icon aria-hidden="true">error_outline</mat-icon>
+        <p>{{ message }}</p>
+        <button mat-stroked-button type="button" (click)="reload()">Retry</button>
+      </div>
+    } @else if (balances().length === 0) {
+      <div class="billing__state billing__state--ok">
+        <mat-icon aria-hidden="true">check_circle</mat-icon>
+        <p>No outstanding balances. Every Tenant is up to date.</p>
+      </div>
+    } @else {
+      <dl class="billing__stats">
+        <div>
+          <dt>Total outstanding</dt>
+          <dd>{{ money(summary().total, summary().currency) }}</dd>
+        </div>
+        <div>
+          <dt>Tenants with a balance</dt>
+          <dd>{{ summary().tenantCount }}</dd>
+        </div>
+        <div>
+          <dt>Overdue balances</dt>
+          <dd>{{ summary().overdueCount }}</dd>
+        </div>
+      </dl>
+
+      <div class="billing__table-wrap">
+        <table mat-table [dataSource]="sorted()" class="billing__table">
+          <ng-container matColumnDef="tenant">
+            <th mat-header-cell *matHeaderCellDef>Tenant</th>
+            <td mat-cell *matCellDef="let balance">
+              <a class="billing__link" [routerLink]="['/tenants', balance.tenantId]">
+                {{ tenantName(balance) }}
+              </a>
+              <span class="billing__id">{{ balance.balanceId }}</span>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="subscription">
+            <th mat-header-cell *matHeaderCellDef>Subscription</th>
+            <td mat-cell *matCellDef="let balance">
+              @if (balance.subscriptionId) {
+                <span class="billing__id">{{ balance.subscriptionId }}</span>
+              } @else {
+                —
+              }
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="amount">
+            <th mat-header-cell *matHeaderCellDef class="billing__num">Amount</th>
+            <td mat-cell *matCellDef="let balance" class="billing__num">
+              {{ money(balance.amount, balance.currency) }}
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="dueAt">
+            <th mat-header-cell *matHeaderCellDef>Due</th>
+            <td mat-cell *matCellDef="let balance">{{ balance.dueAt | date: 'mediumDate' : 'UTC' }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="aging">
+            <th mat-header-cell *matHeaderCellDef>Aging</th>
+            <td mat-cell *matCellDef="let balance">
+              <app-status-chip [label]="aging(balance).label" [tone]="aging(balance).tone" />
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+        </table>
+      </div>
+
+      <p class="billing__count" role="status">
+        {{ balances().length }} outstanding {{ balances().length === 1 ? 'balance' : 'balances' }}
+      </p>
+    }
+  </mat-card-content>
+</mat-card>

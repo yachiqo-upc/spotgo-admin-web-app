@@ -1,0 +1,168 @@
+<section class="page">
+  <header class="page__header">
+    <a mat-button type="button" routerLink="/accounts">
+      <mat-icon aria-hidden="true">arrow_back</mat-icon>
+      <span>Back to accounts</span>
+    </a>
+
+    @if (account(); as current) {
+      <div class="account__heading">
+        <div>
+          <h1 class="page__title account__title">{{ current.email }}</h1>
+          <p class="page__subtitle">
+            <app-status-chip [label]="current.status" [tone]="statusTone(current.status)" />
+            <code class="account__id">{{ current.accountId }}</code>
+          </p>
+        </div>
+
+        <div class="account__actions">
+          <button
+            mat-stroked-button
+            type="button"
+            [disabled]="busy() || isSelf()"
+            (click)="openRoleDialog()"
+          >
+            <mat-icon aria-hidden="true">badge</mat-icon>
+            <span>Assign role</span>
+          </button>
+          <button
+            mat-flat-button
+            type="button"
+            [disabled]="busy() || isSelf()"
+            (click)="openStatusDialog()"
+          >
+            <mat-icon aria-hidden="true">toggle_on</mat-icon>
+            <span>Change status</span>
+          </button>
+        </div>
+      </div>
+
+      @if (isSelf()) {
+        <p class="account__note" role="note">
+          This is your own account: its status and role cannot be changed from this console.
+        </p>
+      }
+    }
+  </header>
+
+  @if (loading()) {
+    <div class="account__state" role="status">
+      <mat-spinner diameter="40" />
+      <p>Loading account…</p>
+    </div>
+  } @else if (error(); as message) {
+    <div class="account__state account__state--error" role="alert">
+      <mat-icon aria-hidden="true">error_outline</mat-icon>
+      <p>{{ message }}</p>
+      <button mat-stroked-button type="button" (click)="load()">Retry</button>
+    </div>
+  } @else if (account(); as current) {
+    <div class="account__grid">
+      <mat-card class="panel">
+        <mat-card-header>
+          <mat-icon mat-card-avatar aria-hidden="true">person</mat-icon>
+          <mat-card-title>Account</mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <dl class="account__fields">
+            <div>
+              <dt>Email</dt>
+              <dd>{{ current.email }}</dd>
+            </div>
+            <div>
+              <dt>Status</dt>
+              <dd>{{ current.status }}</dd>
+            </div>
+            <div>
+              <dt>Created</dt>
+              <dd>{{ current.createdAt | date: 'medium' }}</dd>
+            </div>
+            <div>
+              <dt>Last update</dt>
+              <dd>{{ current.updatedAt | date: 'medium' }}</dd>
+            </div>
+          </dl>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card class="panel">
+        <mat-card-header>
+          <mat-icon mat-card-avatar aria-hidden="true">badge</mat-icon>
+          <mat-card-title>Role assignment</mat-card-title>
+          <mat-card-subtitle>One role per account</mat-card-subtitle>
+        </mat-card-header>
+        <mat-card-content>
+          @if (assignment(); as role) {
+            <dl class="account__fields">
+              <div>
+                <dt>Role</dt>
+                <dd>{{ roleLabel(role.roleType) }}</dd>
+              </div>
+              <div>
+                <dt>Assignment status</dt>
+                <dd>{{ role.status }}</dd>
+              </div>
+              <div>
+                <dt>Tenant</dt>
+                <dd>
+                  @if (role.tenantId; as tenantId) {
+                    <a class="account__link" [routerLink]="['/tenants', tenantId]">{{ tenantName() }}</a>
+                  } @else {
+                    —
+                  }
+                </dd>
+              </div>
+              <div>
+                <dt>Valid from</dt>
+                <dd>{{ role.validFrom ? (role.validFrom | date: 'medium') : '—' }}</dd>
+              </div>
+              <div>
+                <dt>Valid until</dt>
+                <dd>{{ role.validTo ? (role.validTo | date: 'medium') : 'No expiry' }}</dd>
+              </div>
+            </dl>
+          } @else {
+            <p class="account__empty">The role assignment could not be loaded.</p>
+          }
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card class="panel account__activity">
+        <mat-card-header>
+          <mat-icon mat-card-avatar aria-hidden="true">history</mat-icon>
+          <mat-card-title>Recent activity</mat-card-title>
+          <mat-card-subtitle>Latest audit entries of this account</mat-card-subtitle>
+        </mat-card-header>
+        <mat-card-content>
+          @if (activity(); as entries) {
+            @if (entries.length === 0) {
+              <p class="account__empty">No audit entries recorded for this account.</p>
+            } @else {
+              <ul class="account__timeline">
+                @for (entry of entries; track entry.auditId) {
+                  <li>
+                    <span class="account__timeline-action">{{ humanize(entry.action) }}</span>
+                    <app-status-chip [label]="entry.result" [tone]="resultTone(entry.result)" />
+                    <span class="account__timeline-meta">
+                      {{ entry.source }} · {{ entry.occurredAt | date: 'medium' }}
+                    </span>
+                  </li>
+                }
+              </ul>
+            }
+          } @else {
+            <p class="account__empty">The audit entries could not be loaded.</p>
+          }
+
+          <a
+            class="account__link"
+            routerLink="/audit"
+            [queryParams]="{ accountId: current.accountId }"
+          >
+            View full audit log
+          </a>
+        </mat-card-content>
+      </mat-card>
+    </div>
+  }
+</section>

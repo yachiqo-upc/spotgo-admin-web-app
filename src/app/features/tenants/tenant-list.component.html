@@ -1,0 +1,127 @@
+<section class="page">
+  <header class="page__header tenants__header">
+    <div>
+      <h1 class="page__title">Tenants</h1>
+      <p class="page__subtitle">
+        B2B clients of SpotGo and their single Parking Facility.
+      </p>
+    </div>
+    <a mat-flat-button color="primary" routerLink="/tenants/onboard">
+      <mat-icon aria-hidden="true">person_add</mat-icon>
+      <span>Register client</span>
+    </a>
+  </header>
+
+  <mat-card class="panel">
+    <mat-card-content>
+      <div class="tenants__filters">
+        <mat-form-field appearance="outline" class="tenants__search">
+          <mat-label>Search</mat-label>
+          <input
+            matInput
+            type="search"
+            placeholder="Name, address or tenant ID"
+            [value]="query()"
+            (input)="onQueryChange($any($event.target).value)"
+          />
+          <mat-icon matSuffix aria-hidden="true">search</mat-icon>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="tenants__status">
+          <mat-label>Status</mat-label>
+          <mat-select
+            [value]="statusFilter()"
+            (selectionChange)="onStatusFilterChange($event.value)"
+          >
+            <mat-option value="ALL">All</mat-option>
+            <mat-option value="ACTIVE">Active</mat-option>
+            <mat-option value="SUSPENDED">Suspended</mat-option>
+          </mat-select>
+        </mat-form-field>
+      </div>
+
+      @if (loading()) {
+        <div class="tenants__state" role="status">
+          <mat-spinner diameter="40" />
+          <p>Loading tenants…</p>
+        </div>
+      } @else if (error(); as message) {
+        <div class="tenants__state tenants__state--error" role="alert">
+          <mat-icon aria-hidden="true">error_outline</mat-icon>
+          <p>{{ message }}</p>
+          <button mat-stroked-button type="button" (click)="reload()">Retry</button>
+        </div>
+      } @else if (filtered().length === 0) {
+        <div class="tenants__state">
+          <mat-icon aria-hidden="true">business_center</mat-icon>
+          <p>No tenants match the current filters.</p>
+        </div>
+      } @else {
+        <div class="tenants__table-wrap">
+          <table mat-table [dataSource]="filtered()" class="tenants__table">
+            <ng-container matColumnDef="name">
+              <th mat-header-cell *matHeaderCellDef>Client</th>
+              <td mat-cell *matCellDef="let tenant">
+                <a class="tenants__link" [routerLink]="['/tenants', tenant.tenantId]">
+                  {{ tenant.name }}
+                </a>
+                <span class="tenants__id">{{ tenant.tenantId }}</span>
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="address">
+              <th mat-header-cell *matHeaderCellDef>Parking facility</th>
+              <td mat-cell *matCellDef="let tenant">{{ tenant.address }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="status">
+              <th mat-header-cell *matHeaderCellDef>Status</th>
+              <td mat-cell *matCellDef="let tenant">
+                <span
+                  class="tenants__chip"
+                  [class.tenants__chip--active]="tenant.status === 'ACTIVE'"
+                  [class.tenants__chip--suspended]="tenant.status === 'SUSPENDED'"
+                >
+                  {{ tenant.status }}
+                </span>
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="coordinates">
+              <th mat-header-cell *matHeaderCellDef>Coordinates</th>
+              <td mat-cell *matCellDef="let tenant">
+                <code>{{ formatCoordinates(tenant) }}</code>
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="contact">
+              <th mat-header-cell *matHeaderCellDef>Contact</th>
+              <td mat-cell *matCellDef="let tenant">{{ contactOf(tenant) }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="actions">
+              <th mat-header-cell *matHeaderCellDef aria-label="Actions"></th>
+              <td mat-cell *matCellDef="let tenant">
+                <a
+                  mat-icon-button
+                  type="button"
+                  aria-label="Open tenant details"
+                  [routerLink]="['/tenants', tenant.tenantId]"
+                >
+                  <mat-icon aria-hidden="true">arrow_forward</mat-icon>
+                </a>
+              </td>
+            </ng-container>
+
+            <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+            <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+          </table>
+        </div>
+
+        <p class="tenants__count" role="status">
+          {{ filtered().length }} of {{ tenants().length }} tenants
+        </p>
+      }
+    </mat-card-content>
+  </mat-card>
+</section>
