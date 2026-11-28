@@ -1,0 +1,131 @@
+<section class="page">
+  <header class="page__header accounts__header">
+    <div>
+      <h1 class="page__title">Accounts</h1>
+      <p class="page__subtitle">Platform accounts, their single role and the Tenant they belong to.</p>
+    </div>
+    <a mat-flat-button color="primary" routerLink="/accounts/provision">
+      <mat-icon aria-hidden="true">admin_panel_settings</mat-icon>
+      <span>Provision Parking Admin</span>
+    </a>
+  </header>
+
+  <mat-card class="panel">
+    <mat-card-content>
+      <div class="accounts__filters">
+        <mat-form-field appearance="outline" class="accounts__search">
+          <mat-label>Search</mat-label>
+          <input
+            matInput
+            type="search"
+            placeholder="Email or account ID"
+            [value]="query()"
+            (input)="onQueryChange($any($event.target).value)"
+          />
+          <mat-icon matSuffix aria-hidden="true">search</mat-icon>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="accounts__select">
+          <mat-label>Role</mat-label>
+          <mat-select [value]="roleFilter()" (selectionChange)="onRoleFilterChange($event.value)">
+            <mat-option value="ALL">All</mat-option>
+            @for (role of roles; track role) {
+              <mat-option [value]="role">{{ roleLabel(role) }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="accounts__select">
+          <mat-label>Status</mat-label>
+          <mat-select [value]="statusFilter()" (selectionChange)="onStatusFilterChange($event.value)">
+            <mat-option value="ALL">All</mat-option>
+            @for (status of statuses; track status) {
+              <mat-option [value]="status">{{ status }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+      </div>
+
+      @if (loading()) {
+        <div class="accounts__state" role="status">
+          <mat-spinner diameter="40" />
+          <p>Loading accounts…</p>
+        </div>
+      } @else if (error(); as message) {
+        <div class="accounts__state accounts__state--error" role="alert">
+          <mat-icon aria-hidden="true">error_outline</mat-icon>
+          <p>{{ message }}</p>
+          <button mat-stroked-button type="button" (click)="reload()">Retry</button>
+        </div>
+      } @else if (filtered().length === 0) {
+        <div class="accounts__state">
+          <mat-icon aria-hidden="true">group</mat-icon>
+          <p>No accounts match the current filters.</p>
+        </div>
+      } @else {
+        <div class="accounts__table-wrap">
+          <table mat-table [dataSource]="filtered()" class="accounts__table">
+            <ng-container matColumnDef="email">
+              <th mat-header-cell *matHeaderCellDef>Account</th>
+              <td mat-cell *matCellDef="let row">
+                <a class="accounts__link" [routerLink]="['/accounts', row.account.accountId]">
+                  {{ row.account.email }}
+                </a>
+                <span class="accounts__id">{{ row.account.accountId }}</span>
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="role">
+              <th mat-header-cell *matHeaderCellDef>Role</th>
+              <td mat-cell *matCellDef="let row">
+                @if (row.assignment; as assignment) {
+                  {{ roleLabel(assignment.roleType) }}
+                } @else {
+                  —
+                }
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="tenant">
+              <th mat-header-cell *matHeaderCellDef>Tenant</th>
+              <td mat-cell *matCellDef="let row">{{ tenantOf(row) }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="status">
+              <th mat-header-cell *matHeaderCellDef>Status</th>
+              <td mat-cell *matCellDef="let row">
+                <app-status-chip [label]="row.account.status" [tone]="statusTone(row.account.status)" />
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="updatedAt">
+              <th mat-header-cell *matHeaderCellDef>Last update</th>
+              <td mat-cell *matCellDef="let row">{{ row.account.updatedAt | date: 'medium' }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="actions">
+              <th mat-header-cell *matHeaderCellDef aria-label="Actions"></th>
+              <td mat-cell *matCellDef="let row">
+                <a
+                  mat-icon-button
+                  type="button"
+                  aria-label="Open account details"
+                  [routerLink]="['/accounts', row.account.accountId]"
+                >
+                  <mat-icon aria-hidden="true">arrow_forward</mat-icon>
+                </a>
+              </td>
+            </ng-container>
+
+            <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+            <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+          </table>
+        </div>
+
+        <p class="accounts__count" role="status">
+          {{ filtered().length }} of {{ rows().length }} accounts
+        </p>
+      }
+    </mat-card-content>
+  </mat-card>
+</section>
