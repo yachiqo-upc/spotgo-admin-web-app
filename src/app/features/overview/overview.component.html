@@ -1,0 +1,63 @@
+<section class="page">
+  <header class="page__header">
+    <h1 class="page__title">Overview</h1>
+    <p class="page__subtitle">
+      SpotGo Administration Web App — console for the SuperAdmin role.
+    </p>
+  </header>
+
+  <mat-card class="panel">
+    <mat-card-header>
+      <mat-icon mat-card-avatar aria-hidden="true">verified_user</mat-icon>
+      <mat-card-title>Welcome</mat-card-title>
+    </mat-card-header>
+
+    <mat-card-content>
+      <p>
+        This console lets a <strong>SuperAdmin</strong> register B2B clients (Tenants),
+        provision Parking Admin accounts, review audit entries and consult the B2B billing
+        of SpotGo. It is deliberately <em>not</em> a public sign-up channel: every account
+        is provisioned internally.
+      </p>
+      <p>The navigation on the left lists every module of the console.</p>
+    </mat-card-content>
+  </mat-card>
+
+  <section class="snapshot" aria-labelledby="snapshot-title">
+    <h2 id="snapshot-title" class="snapshot__title">Platform snapshot</h2>
+
+    @if (loading()) {
+      <div class="snapshot__state" role="status">
+        <mat-spinner diameter="40" />
+        <p>Loading the platform snapshot…</p>
+      </div>
+    } @else if (error(); as message) {
+      <div class="snapshot__state snapshot__state--error" role="alert">
+        <mat-icon aria-hidden="true">error_outline</mat-icon>
+        <p>{{ message }}</p>
+        <button mat-stroked-button type="button" (click)="reload()">Retry</button>
+      </div>
+    } @else {
+      <div class="snapshot__grid">
+        @for (group of groups(); track group.id) {
+          <mat-card class="kpi">
+            <mat-card-header>
+              <mat-icon mat-card-avatar aria-hidden="true">{{ group.icon }}</mat-icon>
+              <mat-card-title>{{ group.title }}</mat-card-title>
+            </mat-card-header>
+            <mat-card-content>
+              <dl class="kpi__tiles">
+                @for (tile of group.tiles; track tile.label) {
+                  <div class="kpi__tile">
+                    <dt class="kpi__label">{{ tile.label }}</dt>
+                    <dd class="kpi__value">{{ tile.value }}</dd>
+                  </div>
+                }
+              </dl>
+            </mat-card-content>
+          </mat-card>
+        }
+      </div>
+    }
+  </section>
+</section>
