@@ -6,7 +6,7 @@ describe('audit store', () => {
   function record(overrides: Partial<AuditEntryView> = {}): AuditEntryView {
     return recordAudit({
       accountId: '00000000-0000-4000-8000-000000000001',
-      action: 'SIGN_IN',
+      action: 'PASSWORD_RESET',
       result: 'SUCCESS',
       source: 'WEB',
       occurredAt: '2026-07-01T12:00:00.000Z',
@@ -17,7 +17,8 @@ describe('audit store', () => {
   it('seeds the documented audit trail', () => {
     const entries = auditEntriesNewestFirst();
 
-    expect(entries.length).toBeGreaterThanOrEqual(20);
+    expect(entries.some((entry) => entry.action === 'ROLE_ASSIGNED')).toBeTrue();
+    expect(entries.some((entry) => ['SIGN_IN', 'GOOGLE_SIGN_IN', 'SIGN_OUT', 'TOKEN_REFRESH'].includes(entry.action))).toBeFalse();
     // The seed mixes SUCCESS and FAILURE results, WEB/API/MOBILE sources and
     // even unknown accounts (`accountId: null`).
     expect(entries.some((e) => e.result === 'FAILURE')).toBeTrue();
@@ -38,7 +39,7 @@ describe('audit store', () => {
 
     expect(stored.auditId).toMatch(/^00000000-0000-4000-8000-/);
     expect(stored.correlationId).toMatch(/^00000000-0000-4000-9000-/);
-    expect(stored.action).toBe('SIGN_IN');
+    expect(stored.action).toBe('PASSWORD_RESET');
     expect(stored.result).toBe('SUCCESS');
     expect(stored.source).toBe('WEB');
     expect(stored.occurredAt).toBe('2026-07-01T12:00:00.000Z');

@@ -1,18 +1,19 @@
+import { LanguageService } from '../../core/i18n/language.service';
+import { TranslatePipe } from '../../core/i18n/translate.pipe';
 import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AbstractControl, FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 
 import { MatButtonModule } from '@angular/material/button';
-import { MatCardModule } from '@angular/material/card';
+import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
+import { NumberStepControlsComponent } from '../../shared/number-step-controls.component';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 
 import { TenantView, UpdateTenantRequest } from '../../core/tenants/tenant.models';
 import { TenantsService } from '../../core/tenants/tenants.service';
+import { confirmDiscardOnClose } from '../../shared/confirm-dialog/confirm-discard-on-close';
 
 /**
  * Edit form of a Tenant: company, contact, facility data and operating rules.
@@ -26,32 +27,28 @@ import { TenantsService } from '../../core/tenants/tenants.service';
   selector: 'app-tenant-edit',
   standalone: true,
   imports: [
-    RouterLink,
+    TranslatePipe,
     ReactiveFormsModule,
     MatButtonModule,
-    MatCardModule,
+    MatDialogModule,
     MatFormFieldModule,
     MatIconModule,
     MatInputModule,
+    NumberStepControlsComponent,
     MatProgressBarModule,
-    MatProgressSpinnerModule,
-    MatSnackBarModule,
   ],
   templateUrl: './tenant-edit.component.html',
   styleUrl: './tenant-edit.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TenantEditComponent implements OnInit {
+  private readonly i18n = inject(LanguageService);
   private readonly fb = inject(FormBuilder);
-  private readonly route = inject(ActivatedRoute);
-  private readonly router = inject(Router);
   private readonly tenantsService = inject(TenantsService);
-  private readonly snackBar = inject(MatSnackBar);
+  readonly tenant = inject<TenantView>(MAT_DIALOG_DATA);
+  private readonly dialog = inject(MatDialogRef<TenantEditComponent, TenantView>);
 
-  readonly tenant = signal<TenantView | null>(null);
-  readonly loading = signal(true);
   readonly saving = signal(false);
-  readonly loadError = signal<string | null>(null);
   readonly saveError = signal<string | null>(null);
 
   readonly form = this.fb.nonNullable.group({
@@ -69,40 +66,29 @@ export class TenantEditComponent implements OnInit {
     coexistenceRules: [''],
   });
 
+  readonly cancel = confirmDiscardOnClose(this.dialog, () => this.form.dirty, () => this.saving());
+
   ngOnInit(): void {
-    const tenantId = this.route.snapshot.paramMap.get('tenantId') ?? '';
-    this.tenantsService.get(tenantId).subscribe({
-      next: (tenant) => {
-        this.tenant.set(tenant);
-        this.form.patchValue({
-          name: tenant.name,
-          contactEmail: tenant.contactData.email ?? '',
-          contactPhone: tenant.contactData.phone ?? '',
-          website: tenant.contactData.website ?? '',
-          address: tenant.address,
-          latitude: tenant.coordinates.latitude,
-          longitude: tenant.coordinates.longitude,
-          periodMinutes: tenant.rules.tariff_rules.period_minutes,
-          pricePerPeriod: tenant.rules.tariff_rules.price_per_period,
-          overstayTolerance: tenant.rules.overstay_tolerance_minutes,
-          lockDuration: tenant.rules.lock_duration_minutes,
-          coexistenceRules: tenant.rules.coexistence_rules.join('\n'),
-        });
-        this.form.markAsPristine();
-        this.loading.set(false);
-      },
-      error: () => {
-        this.loadError.set('The tenant could not be loaded. It may not exist.');
-        this.loading.set(false);
-      },
+    const tenant = this.tenant;
+    this.form.patchValue({
+      name: tenant.name,
+      contactEmail: tenant.contactData.email ?? '',
+      contactPhone: tenant.contactData.phone ?? '',
+      website: tenant.contactData.website ?? '',
+      address: tenant.address,
+      latitude: tenant.coordinates.latitude,
+      longitude: tenant.coordinates.longitude,
+      periodMinutes: tenant.rules.tariff_rules.period_minutes,
+      pricePerPeriod: tenant.rules.tariff_rules.price_per_period,
+      overstayTolerance: tenant.rules.overstay_tolerance_minutes ?? 5,
+      lockDuration: tenant.rules.lock_duration_minutes ?? 10,
+      coexistenceRules: (tenant.rules.coexistence_rules ?? []).join('\n'),
     });
   }
 
   save(): void {
-    const current = this.tenant();
-    if (!current) {
-      return;
-    }
+    if (this.saving() || this.form.pristine) return;
+    const current = this.tenant;
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       this.saveError.set('Complete every mandatory field before saving.');
@@ -115,8 +101,7 @@ export class TenantEditComponent implements OnInit {
     this.tenantsService.update(current.tenantId, this.buildRequest(current)).subscribe({
       next: (updated) => {
         this.saving.set(false);
-        this.snackBar.open(`${updated.name} was updated.`, 'Dismiss', { duration: 4000 });
-        void this.router.navigate(['/tenants', updated.tenantId]);
+        this.dialog.close(updated);
       },
       error: (err: { status?: number }) => {
         this.saving.set(false);
@@ -148,6 +133,7 @@ export class TenantEditComponent implements OnInit {
       rules: {
         ...current.rules,
         tariff_rules: {
+          ...current.rules.tariff_rules,
           period_minutes: Number(value.periodMinutes),
           price_per_period: Number(value.pricePerPeriod),
         },
@@ -182,19 +168,19 @@ export class TenantEditComponent implements OnInit {
       return '';
     }
     if (errors['required']) {
-      return `${label} is required.`;
+      return this.i18n.translate('{field} is required.', { field: this.i18n.translate(label) });
     }
     if (errors['email']) {
       return 'Enter a valid email address.';
     }
     if (errors['min']) {
-      return `${label} must be at least ${errors['min'].min}.`;
+      return this.i18n.translate('{field} must be at least {limit}.', { field: this.i18n.translate(label), limit: errors['min'].min });
     }
     if (errors['max']) {
-      return `${label} must be at most ${errors['max'].max}.`;
+      return this.i18n.translate('{field} must be at most {limit}.', { field: this.i18n.translate(label), limit: errors['max'].max });
     }
     if (errors['maxlength']) {
-      return `${label} must be at most ${errors['maxlength'].requiredLength} characters.`;
+      return this.i18n.translate('{field} must be at most {limit} characters.', { field: this.i18n.translate(label), limit: errors['maxlength'].requiredLength });
     }
     return '';
   }

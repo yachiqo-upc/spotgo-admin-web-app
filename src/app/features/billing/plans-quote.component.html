@@ -1,19 +1,19 @@
 @if (loading()) {
   <mat-card class="panel">
     <mat-card-content>
-      <div class="billing__state" role="status">
+      <div class="view-state" role="status">
         <mat-spinner diameter="40" />
-        <p>Loading plans…</p>
+        <p>{{ 'Loading plans…' | t }}</p>
       </div>
     </mat-card-content>
   </mat-card>
 } @else if (error(); as message) {
   <mat-card class="panel">
     <mat-card-content>
-      <div class="billing__state billing__state--error" role="alert">
+      <div class="view-state view-state--error" role="alert">
         <mat-icon aria-hidden="true">error_outline</mat-icon>
-        <p>{{ message }}</p>
-        <button mat-stroked-button type="button" (click)="reload()">Retry</button>
+        <p>{{ (message) | t }}</p>
+        <button mat-stroked-button type="button" (click)="reload()">{{ 'Retry' | t }}</button>
       </div>
     </mat-card-content>
   </mat-card>
@@ -21,112 +21,90 @@
   <div class="plans">
     <mat-card class="panel">
       <mat-card-header>
-        <mat-card-title>Plan catalog</mat-card-title>
-        <mat-card-subtitle>
-          Every Tenant pays the app usage price plus one price per registered Parking Spot, each month.
-        </mat-card-subtitle>
+        <mat-card-title>{{ 'Subscription plans' | t }}</mat-card-title>
       </mat-card-header>
       <mat-card-content>
-        @if (plans().length === 0) {
-          <div class="billing__state">
-            <mat-icon aria-hidden="true">sell</mat-icon>
-            <p>The catalog has no plans.</p>
-          </div>
-        } @else {
-          <div class="billing__table-wrap">
-            <table mat-table [dataSource]="plans()" class="billing__table">
-              <ng-container matColumnDef="plan">
-                <th mat-header-cell *matHeaderCellDef>Plan</th>
-                <td mat-cell *matCellDef="let plan">
-                  <span class="billing__strong">{{ planLabel(plan.code) }}</span>
-                  <span class="billing__id">{{ plan.code }}</span>
-                </td>
-              </ng-container>
+        <app-paged-table #pages [rows]="planRows()" class="plan-table">
+          <table mat-table [dataSource]="pages.visibleRows()" class="billing__table" [attr.aria-label]="'Subscription plans' | t">
+            <ng-container matColumnDef="plan">
+              <th mat-header-cell *matHeaderCellDef>{{ 'Plan' | t }}</th>
+              <td mat-cell *matCellDef="let row"><span class="billing__strong">{{ planName(row.code) | t }}</span></td>
+            </ng-container>
+            <ng-container matColumnDef="period">
+              <th mat-header-cell *matHeaderCellDef>{{ 'Billing period' | t }}</th>
+              <td mat-cell *matCellDef="let row">
+                {{ (row.billing_period_months === 1 ? '1 month' : '{count} months') | t: { count: row.billing_period_months } }}
+              </td>
+            </ng-container>
+            <ng-container matColumnDef="price">
+              <th mat-header-cell *matHeaderCellDef>{{ 'Price per billing period' | t }}</th>
+              <td mat-cell *matCellDef="let row">
+                @if (row.price !== undefined) {
+                  {{ money(row.price) }}
+                } @else {
+                  {{ money(row.app_usage_price) }}
+                  <span class="billing__muted">{{ 'Plus {price} per spot' | t: { price: money(row.price_per_iot_device) } }}</span>
+                }
+              </td>
+            </ng-container>
+            <ng-container matColumnDef="discount">
+              <th mat-header-cell *matHeaderCellDef>{{ 'Parking discount (%)' | t }}</th>
+              <td mat-cell *matCellDef="let row">{{ row.discount_percent === undefined ? '—' : row.discount_percent + '%' }}</td>
+            </ng-container>
+            <ng-container matColumnDef="edit">
+              <th mat-header-cell *matHeaderCellDef [attr.aria-label]="'Actions' | t"></th>
+              <td mat-cell *matCellDef="let row">
+                <button mat-icon-button type="button" (click)="editPlan(row)"
+                  [attr.aria-label]="'Edit {plan}' | t: { plan: (planName(row.code) | t) }">
+                  <mat-icon aria-hidden="true">edit</mat-icon>
+                </button>
+              </td>
+            </ng-container>
+            <tr mat-header-row *matHeaderRowDef="planColumns"></tr>
+            <tr mat-row *matRowDef="let row; columns: planColumns"></tr>
+          </table>
+        </app-paged-table>
 
-              <ng-container matColumnDef="period">
-                <th mat-header-cell *matHeaderCellDef>Billing period</th>
-                <td mat-cell *matCellDef="let plan">{{ monthsLabel(plan.billing_period_months) }}</td>
-              </ng-container>
-
-              <ng-container matColumnDef="app">
-                <th mat-header-cell *matHeaderCellDef class="billing__num">App usage / month</th>
-                <td mat-cell *matCellDef="let plan" class="billing__num">
-                  {{ money(plan.app_usage_price) }}
-                </td>
-              </ng-container>
-
-              <ng-container matColumnDef="spot">
-                <th mat-header-cell *matHeaderCellDef class="billing__num">Per spot / month</th>
-                <td mat-cell *matCellDef="let plan" class="billing__num">
-                  {{ money(plan.price_per_iot_device) }}
-                </td>
-              </ng-container>
-
-              <ng-container matColumnDef="example">
-                <th mat-header-cell *matHeaderCellDef class="billing__num">
-                  Example · {{ sampleSpots }} spots / month
-                </th>
-                <td mat-cell *matCellDef="let plan" class="billing__num">
-                  {{ money(exampleMonthly(plan)) }}
-                </td>
-              </ng-container>
-
-              <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-              <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
-            </table>
-          </div>
+        @if (pricesSaved()) {
+          <p class="inline-notice inline-notice--success" role="status">{{ 'Plan prices saved.' | t }}</p>
         }
       </mat-card-content>
     </mat-card>
 
     <mat-card class="panel">
       <mat-card-header>
-        <mat-card-title>Quote calculator</mat-card-title>
+        <mat-card-title>{{ 'Tenant quote calculator' | t }}</mat-card-title>
         <mat-card-subtitle>
-          Price a plan for a number of Parking Spots, or prefill it from a Tenant's registered spots.
+          {{ 'Price a plan for a number of Parking Spots, or prefill it from a Tenant\'s registered spots.' | t }}
         </mat-card-subtitle>
       </mat-card-header>
       <mat-card-content>
         <form [formGroup]="form" (ngSubmit)="requestQuote()" novalidate class="quote__form">
           <mat-form-field appearance="outline">
-            <mat-label>Plan</mat-label>
-            <mat-select formControlName="planCode" required (selectionChange)="onInputChange()">
-              @for (plan of plans(); track plan.code) {
-                <mat-option [value]="plan.code">
-                  {{ planLabel(plan.code) }} · {{ monthsLabel(plan.billing_period_months) }}
-                </mat-option>
-              }
-            </mat-select>
-            <mat-error>Choose a plan.</mat-error>
-          </mat-form-field>
-
-          <mat-form-field appearance="outline">
-            <mat-label>Prefill from Tenant (optional)</mat-label>
+            <mat-label>{{ 'Prefill from Tenant (optional)' | t }}</mat-label>
             <mat-select
               formControlName="tenantId"
               (selectionChange)="onTenantChange($event.value)"
             >
-              <mat-option value="">None — enter spots manually</mat-option>
+              <mat-option value="">{{ 'None — enter spots manually' | t }}</mat-option>
               @for (tenant of tenants(); track tenant.tenantId) {
                 <mat-option [value]="tenant.tenantId">{{ tenant.name }}</mat-option>
               }
             </mat-select>
             @if (facilityLoading()) {
-              <mat-hint>Loading registered spots…</mat-hint>
+              <mat-hint>{{ 'Loading registered spots…' | t }}</mat-hint>
             } @else if (facility(); as current) {
               <mat-hint>
-                {{ current.spots }} registered spots{{
-                  current.zones > 0 ? ' in ' + current.zones + ' zones' : ''
-                }}
+                {{ current.spots }} {{ 'registered spots' | t }}@if (current.zones > 0) { {{ 'in {count} zones' | t: { count: current.zones } }} }
               </mat-hint>
             }
           </mat-form-field>
 
           <mat-form-field appearance="outline">
-            <mat-label>Parking spots</mat-label>
-            <input
+            <mat-label>{{ 'Parking spots' | t }}</mat-label>
+            <input #parkingSpotCountInput
               matInput
-              type="number"
+              type="number" class="spotgo-number-input"
               inputmode="numeric"
               min="0"
               max="10000"
@@ -135,54 +113,55 @@
               required
               (input)="onInputChange()"
             />
+            <app-number-step-controls matSuffix [target]="parkingSpotCountInput" label="Parking spots" />
             @if (form.controls.parkingSpotCount.hasError('required')) {
-              <mat-error>Enter the number of spots.</mat-error>
+              <mat-error>{{ 'Enter the number of spots.' | t }}</mat-error>
             } @else {
-              <mat-error>Use a whole number between 0 and 10000.</mat-error>
+              <mat-error>{{ 'Use a whole number between 0 and 10000.' | t }}</mat-error>
             }
           </mat-form-field>
 
           <div class="quote__actions">
-            <button mat-flat-button color="primary" type="submit" [disabled]="quoting()">
+            <button mat-flat-button color="primary" type="submit" [disabled]="quoting() || !plan()">
               <mat-icon aria-hidden="true">calculate</mat-icon>
-              <span>Get quote</span>
+              <span>{{ 'Get quote' | t }}</span>
             </button>
           </div>
         </form>
 
         @if (facilityError(); as message) {
-          <p class="quote__note" role="status">{{ message }}</p>
+          <p class="quote__note" role="status">{{ (message) | t }}</p>
         }
 
         @if (quoting()) {
-          <div class="billing__state" role="status">
+          <div class="view-state" role="status">
             <mat-spinner diameter="32" />
-            <p>Calculating…</p>
+            <p>{{ 'Calculating…' | t }}</p>
           </div>
         } @else if (quoteError(); as message) {
-          <div class="billing__state billing__state--error" role="alert">
+          <div class="view-state view-state--error" role="alert">
             <mat-icon aria-hidden="true">error_outline</mat-icon>
-            <p>{{ message }}</p>
+            <p>{{ (message) | t }}</p>
           </div>
         } @else if (quote(); as result) {
           <dl class="quote__result" aria-live="polite">
             <div>
-              <dt>App usage</dt>
-              <dd>{{ money(result.appUsagePrice, result.currency) }} / month</dd>
+              <dt>{{ 'App usage' | t }}</dt>
+              <dd>{{ money(result.appUsagePrice, result.currency) }} {{ '/ month' | t }}</dd>
             </div>
             <div>
-              <dt>Parking spots</dt>
+              <dt>{{ 'Parking spots' | t }}</dt>
               <dd>
                 {{ result.parkingSpotCount }} × {{ money(result.pricePerIotDevice, result.currency) }}
-                = {{ money(result.parkingSpotCount * result.pricePerIotDevice, result.currency) }} / month
+                = {{ money(result.parkingSpotCount * result.pricePerIotDevice, result.currency) }} {{ '/ month' | t }}
               </dd>
             </div>
             <div>
-              <dt>Monthly amount</dt>
+              <dt>{{ 'Monthly amount' | t }}</dt>
               <dd>{{ money(result.monthlyAmount, result.currency) }}</dd>
             </div>
             <div class="quote__total">
-              <dt>Total · {{ monthsLabel(result.billingPeriodMonths) }}</dt>
+              <dt>{{ 'Total' | t }} · {{ (result.billingPeriodMonths === 1 ? '1 month' : '{count} months') | t: { count: result.billingPeriodMonths } }}</dt>
               <dd>{{ money(result.totalAmount, result.currency) }}</dd>
             </div>
           </dl>

@@ -15,6 +15,12 @@
   --spotgo-error: #ff5d68;
   --spotgo-text: #f7f5fa;
 
+  --spotgo-logo-radius: 10px;
+  --spotgo-card-radius: 24px;
+  --spotgo-control-radius: 14px;
+  --spotgo-dialog-gap: 20px;
+  --spotgo-panel-padding: clamp(16px, 2vw, 24px);
+
   color-scheme: dark;
 
   // Angular Material 3 system variables. Only `mat.theme()` is used (no
@@ -35,6 +41,34 @@
       regular-weight: 400,
     ),
     density: (scale: 0),
+  ));
+
+  @include mat.card-overrides((
+    elevated-container-shape: var(--spotgo-card-radius),
+    elevated-container-color: var(--mat-sys-surface-container),
+  ));
+  @include mat.form-field-overrides((
+    outlined-container-shape: var(--spotgo-control-radius),
+  ));
+  @include mat.stepper-overrides((container-color: transparent));
+  @include mat.dialog-overrides((
+    container-shape: var(--spotgo-card-radius),
+    container-color: var(--mat-sys-surface-container),
+    content-padding: var(--spotgo-dialog-gap) 24px,
+    with-actions-content-padding: var(--spotgo-dialog-gap) 24px,
+    actions-padding: 0 24px 20px,
+  ));
+  @include mat.menu-overrides((container-shape: var(--spotgo-control-radius)));
+  @include mat.snack-bar-overrides((
+    container-shape: var(--spotgo-control-radius),
+    container-color: var(--mat-sys-surface-container-high),
+    supporting-text-color: var(--mat-sys-on-surface),
+    button-color: var(--spotgo-action),
+  ));
+  @include mat.table-overrides((
+    background-color: var(--mat-sys-surface-container),
+    row-item-outline-color: var(--mat-sys-outline-variant),
+    header-container-height: 48px,
   ));
 
   // --- SpotGo colour overrides ---------------------------------------------
@@ -164,23 +198,324 @@ app-root {
   background: var(--mat-sys-outline);
 }
 
-// Shared page building blocks (spacing is a multiple of 4).
+// Keep single-line controls at the same height in filters and forms.
+mat-form-field:has(:is(input, mat-select)) {
+  @include mat.form-field-overrides((
+    container-height: 44px,
+    container-vertical-padding: 10px,
+  ));
+
+  .mat-mdc-text-field-wrapper {
+    flex: 0 0 auto;
+  }
+}
+
+// Material squares the edge nearest the trigger. Round that edge too.
+.cdk-overlay-pane div.mat-mdc-select-panel[role="listbox"] {
+  @include mat.option-overrides((
+    selected-state-label-text-color: var(--mat-sys-primary),
+    selected-state-layer-color: color-mix(in srgb, var(--spotgo-action) 13%, transparent),
+    hover-state-layer-color: color-mix(in srgb, var(--spotgo-action) 7%, transparent),
+    focus-state-layer-color: color-mix(in srgb, var(--spotgo-action) 10%, transparent),
+  ));
+
+  box-sizing: border-box;
+  padding: 6px;
+  border: 1px solid var(--mat-sys-outline-variant);
+  border-radius: var(--spotgo-control-radius) !important;
+  box-shadow: 0 12px 28px rgb(0 0 0 / 32%);
+
+  .mat-mdc-option {
+    min-height: 44px;
+    padding-inline: 12px;
+    border-radius: 10px;
+  }
+
+  .mat-mdc-option + .mat-mdc-option {
+    margin-top: 2px;
+  }
+}
+
+// The account menu shares the select panel's surface and rounded options.
+.mat-mdc-menu-panel.spotgo-profile-menu {
+  @include mat.menu-overrides((
+    item-hover-state-layer-color: color-mix(in srgb, var(--spotgo-action) 7%, transparent),
+    item-focus-state-layer-color: color-mix(in srgb, var(--spotgo-action) 10%, transparent),
+  ));
+
+  box-sizing: border-box;
+  inline-size: min(248px, calc(100vw - 24px));
+  min-inline-size: 0;
+  padding: 6px;
+  border: 1px solid var(--mat-sys-outline-variant);
+  border-radius: var(--spotgo-control-radius);
+  box-shadow: 0 12px 28px rgb(0 0 0 / 32%);
+
+  .mat-mdc-menu-content {
+    padding: 0;
+  }
+
+  .mat-mdc-menu-item {
+    min-height: 44px;
+    padding-inline: 12px;
+    border-radius: 10px;
+  }
+
+  .mat-mdc-menu-item + .mat-mdc-menu-item {
+    margin-top: 2px;
+  }
+}
+
+.spotgo-toast--success {
+  --spotgo-toast-accent: var(--mat-sys-tertiary);
+}
+
+.spotgo-toast--error {
+  --spotgo-toast-accent: var(--mat-sys-error);
+}
+
+:is(.spotgo-toast--success, .spotgo-toast--error) {
+  @include mat.snack-bar-overrides((button-color: var(--spotgo-toast-accent)));
+
+  .mat-mdc-snackbar-surface {
+    border-inline-start: 4px solid var(--spotgo-toast-accent);
+  }
+}
+
+// Shared feedback for loading, empty results, and form submissions.
+.view-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 40px var(--spotgo-panel-padding);
+  text-align: center;
+  color: var(--mat-sys-on-surface-variant);
+
+  mat-icon {
+    width: 32px;
+    height: 32px;
+    font-size: 32px;
+  }
+
+  p {
+    margin: 0;
+  }
+}
+
+.view-state--panel {
+  border: 1px solid var(--mat-sys-outline-variant);
+  border-radius: var(--spotgo-card-radius);
+  background: var(--mat-sys-surface-container);
+}
+
+.view-state--error mat-icon {
+  color: var(--mat-sys-error);
+}
+
+.view-state--ok mat-icon {
+  color: var(--spotgo-available);
+}
+
+.inline-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+  padding: 12px;
+  border-radius: var(--spotgo-control-radius);
+  background: var(--mat-sys-surface-container-high);
+  color: var(--mat-sys-on-surface);
+  font-size: 0.875rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+
+  mat-icon {
+    flex: 0 0 20px;
+    width: 20px;
+    height: 20px;
+    font-size: 20px;
+  }
+}
+
+.inline-notice--error {
+  background: var(--mat-sys-error-container);
+  color: var(--mat-sys-on-error-container);
+}
+
+.inline-notice--success {
+  background: var(--mat-sys-tertiary-container);
+  color: var(--mat-sys-on-tertiary-container);
+}
+
+// Material removes top padding when the content immediately follows the title.
+.mat-mdc-dialog-container .mat-mdc-dialog-title + mat-dialog-content.mat-mdc-dialog-content {
+  padding-block-start: var(--spotgo-dialog-gap);
+}
+
+.mat-mdc-dialog-actions {
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+// Shared page and panel layout.
 .page {
-  padding: 24px;
+  box-sizing: border-box;
+  max-width: 1440px;
+  margin-inline: auto;
+  padding: clamp(16px, 3vw, 36px);
 }
 
 .page__header {
-  margin-bottom: 24px;
+  margin-bottom: clamp(20px, 2.5vw, 28px);
+}
+
+.page__header--actions {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
 }
 
 .page__title {
-  margin: 0 0 4px;
-  font-size: 1.75rem;
-  font-weight: 700;
-  line-height: 2.25rem;
+  margin: 0 0 6px;
+  font-size: clamp(1.625rem, 3vw, 2.125rem);
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.035em;
+  overflow-wrap: anywhere;
 }
 
 .page__subtitle {
   margin: 0;
   color: var(--mat-sys-on-surface-variant);
+  line-height: 1.55;
+}
+
+.page mat-card {
+  min-width: 0;
+  border: 1px solid var(--mat-sys-outline-variant);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 14%);
+}
+
+.page mat-card-header {
+  gap: 12px;
+  align-items: center;
+  padding: var(--spotgo-panel-padding) var(--spotgo-panel-padding) 0;
+  margin-bottom: 16px;
+}
+
+.page mat-card-content {
+  min-width: 0;
+  padding-inline: var(--spotgo-panel-padding);
+}
+
+.page mat-card-content:first-child {
+  padding-top: var(--spotgo-panel-padding);
+}
+
+.page mat-card-content:last-child {
+  padding-bottom: var(--spotgo-panel-padding);
+}
+
+.page mat-card-title {
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+.page mat-card-subtitle {
+  margin-top: 2px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.45;
+}
+
+.page mat-icon[mat-card-avatar] {
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  flex: 0 0 40px;
+  width: 40px;
+  height: 40px;
+  margin: 0;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--spotgo-action) 12%, transparent);
+  color: var(--spotgo-action);
+  font-size: 21px;
+}
+
+.table-frame {
+  max-width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--mat-sys-outline-variant);
+  border-radius: var(--spotgo-control-radius);
+}
+
+.table-frame--paginated {
+  overflow: hidden;
+
+  > .table-frame {
+    border: 0;
+    border-radius: 0;
+  }
+}
+
+.table-frame .mat-mdc-header-row {
+  background: var(--mat-sys-surface-container-low);
+}
+
+.table-frame .mat-mdc-header-cell {
+  color: var(--mat-sys-on-surface-variant);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.table-frame .mat-mdc-row:hover {
+  background: color-mix(in srgb, var(--spotgo-action) 4%, var(--mat-sys-surface-container));
+}
+
+.page mat-form-field {
+  min-width: 0;
+}
+
+
+@media (max-width: 600px) {
+  .table-frame table {
+    min-width: 520px;
+  }
+
+  :is(.page, .onboard__content) .mat-horizontal-stepper-header {
+    padding-inline: 6px;
+  }
+
+  :is(.page, .onboard__content) .mat-horizontal-stepper-header .mat-step-icon {
+    margin-inline-end: 0;
+  }
+
+  :is(.page, .onboard__content) .mat-horizontal-stepper-header .mat-step-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  :is(.page, .onboard__content) .mat-horizontal-content-container {
+    padding-inline: 0;
+  }
+}
+
+input.spotgo-number-input[type="number"] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+input.spotgo-number-input[type="number"]::-webkit-inner-spin-button,
+input.spotgo-number-input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  appearance: none;
+  display: none;
+  margin: 0;
 }

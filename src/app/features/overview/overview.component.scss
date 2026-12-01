@@ -1,73 +1,20 @@
-.panel {
-  max-width: 880px;
-  background: var(--mat-sys-surface-container);
-}
-
-p {
-  margin: 0 0 16px;
-  color: var(--mat-sys-on-surface-variant);
-  line-height: 1.6;
-
-  strong {
-    color: var(--mat-sys-on-surface);
-  }
-
-  &:last-child {
-    margin-bottom: 0;
-  }
-}
-
-.snapshot {
-  margin-top: 24px;
-  max-width: 1100px;
-}
-
-.snapshot__title {
-  margin: 0 0 12px;
-  font-size: 0.75rem;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--mat-sys-on-surface-variant);
-}
-
-.snapshot__state {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 12px;
-  padding: 32px 16px;
-  text-align: center;
-  background: var(--mat-sys-surface-container);
-  border-radius: 8px;
-
-  p {
-    margin: 0;
-  }
-}
-
-.snapshot__state--error {
-  color: var(--mat-sys-error);
-
-  mat-icon {
-    font-size: 32px;
-    width: 32px;
-    height: 32px;
-  }
-
-  p {
-    color: var(--mat-sys-on-surface-variant);
-  }
-}
-
 .snapshot__grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
   gap: 16px;
 }
 
 .kpi {
-  background: var(--mat-sys-surface-container);
+  mat-card-content {
+    flex: 1;
+  }
+
+  mat-card-actions {
+    justify-content: center;
+    margin: 16px var(--spotgo-panel-padding) 0;
+    padding: 8px 0 12px;
+    border-top: 1px solid var(--mat-sys-outline-variant);
+  }
 }
 
 .kpi__tiles {
@@ -91,8 +38,49 @@ p {
 
 .kpi__value {
   margin: 0;
-  font-size: 1.125rem;
-  font-weight: 600;
+  text-align: end;
+  font-size: 1.25rem;
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
   color: var(--mat-sys-on-surface);
+}
+
+.kpi__tile time {
+  font-size: 0.9375rem;
+  white-space: nowrap;
+}
+
+.overview__billing {
+  margin-top: 20px;
+  row-gap: 12px;
+
+  mat-card-actions {
+    padding: 8px var(--spotgo-panel-padding) 12px;
+  }
+}
+
+.overview__billing-totals {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 155px), 1fr));
+  gap: 16px;
+
+  > div {
+    padding: 14px;
+    border: 1px solid var(--mat-sys-outline-variant);
+    border-radius: var(--spotgo-control-radius);
+    overflow-wrap: anywhere;
+  }
+
+  dd {
+    margin-top: 8px;
+    text-align: start;
+    font-size: clamp(1.375rem, 2vw, 1.75rem);
+    line-height: 1.15;
+  }
+}
+
+.overview__empty {
+  margin: 0;
+  color: var(--mat-sys-on-surface-variant);
 }

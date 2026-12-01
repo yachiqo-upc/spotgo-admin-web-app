@@ -31,8 +31,8 @@ const SNAPSHOT: PlanSnapshot = {
 describe('billing format helpers', () => {
   describe('formatMoney', () => {
     it('formats soles with two decimals and thousands separators', () => {
-      expect(formatMoney(1234.5)).toBe('S/ 1,234.50');
-      expect(formatMoney(0)).toBe('S/ 0.00');
+      expect(formatMoney(1234.5)).toBe('S/. 1,234.50');
+      expect(formatMoney(0)).toBe('S/. 0.00');
     });
 
     it('falls back to the ISO code for currencies other than PEN', () => {

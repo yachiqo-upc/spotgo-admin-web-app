@@ -1,41 +1,41 @@
 <mat-card class="panel">
   <mat-card-content>
     @if (loading()) {
-      <div class="billing__state" role="status">
+      <div class="view-state" role="status">
         <mat-spinner diameter="40" />
-        <p>Loading outstanding balances…</p>
+        <p>{{ 'Loading outstanding balances…' | t }}</p>
       </div>
     } @else if (error(); as message) {
-      <div class="billing__state billing__state--error" role="alert">
+      <div class="view-state view-state--error" role="alert">
         <mat-icon aria-hidden="true">error_outline</mat-icon>
-        <p>{{ message }}</p>
-        <button mat-stroked-button type="button" (click)="reload()">Retry</button>
+        <p>{{ (message) | t }}</p>
+        <button mat-stroked-button type="button" (click)="reload()">{{ 'Retry' | t }}</button>
       </div>
     } @else if (balances().length === 0) {
-      <div class="billing__state billing__state--ok">
+      <div class="view-state view-state--ok">
         <mat-icon aria-hidden="true">check_circle</mat-icon>
-        <p>No outstanding balances. Every Tenant is up to date.</p>
+        <p>{{ 'No open driver balances.' | t }}</p>
       </div>
     } @else {
       <dl class="billing__stats">
         <div>
-          <dt>Total outstanding</dt>
-          <dd>{{ money(summary().total, summary().currency) }}</dd>
+          <dt>{{ 'Total outstanding' | t }}</dt>
+          <dd>{{ money(summary().total) }}</dd>
         </div>
         <div>
-          <dt>Tenants with a balance</dt>
+          <dt>{{ 'Tenants with a balance' | t }}</dt>
           <dd>{{ summary().tenantCount }}</dd>
         </div>
         <div>
-          <dt>Overdue balances</dt>
+          <dt>{{ 'Overdue balances' | t }}</dt>
           <dd>{{ summary().overdueCount }}</dd>
         </div>
       </dl>
 
-      <div class="billing__table-wrap">
-        <table mat-table [dataSource]="sorted()" class="billing__table">
+      <app-paged-table #pages [rows]="sorted()">
+        <table mat-table [dataSource]="pages.visibleRows()" class="billing__table">
           <ng-container matColumnDef="tenant">
-            <th mat-header-cell *matHeaderCellDef>Tenant</th>
+            <th mat-header-cell *matHeaderCellDef>{{ 'Tenant' | t }}</th>
             <td mat-cell *matCellDef="let balance">
               <a class="billing__link" [routerLink]="['/tenants', balance.tenantId]">
                 {{ tenantName(balance) }}
@@ -44,31 +44,27 @@
             </td>
           </ng-container>
 
-          <ng-container matColumnDef="subscription">
-            <th mat-header-cell *matHeaderCellDef>Subscription</th>
+          <ng-container matColumnDef="charge">
+            <th mat-header-cell *matHeaderCellDef>{{ 'Driver charge' | t }}</th>
             <td mat-cell *matCellDef="let balance">
-              @if (balance.subscriptionId) {
-                <span class="billing__id">{{ balance.subscriptionId }}</span>
-              } @else {
-                —
-              }
+              <span class="billing__id">{{ balance.chargeId }}</span>
             </td>
           </ng-container>
 
           <ng-container matColumnDef="amount">
-            <th mat-header-cell *matHeaderCellDef class="billing__num">Amount</th>
+            <th mat-header-cell *matHeaderCellDef class="billing__num">{{ 'Amount' | t }}</th>
             <td mat-cell *matCellDef="let balance" class="billing__num">
-              {{ money(balance.amount, balance.currency) }}
+              {{ money(balance.amount) }}
             </td>
           </ng-container>
 
           <ng-container matColumnDef="dueAt">
-            <th mat-header-cell *matHeaderCellDef>Due</th>
-            <td mat-cell *matCellDef="let balance">{{ balance.dueAt | date: 'mediumDate' : 'UTC' }}</td>
+            <th mat-header-cell *matHeaderCellDef>{{ 'Due' | t }}</th>
+            <td mat-cell *matCellDef="let balance">{{ balance.dueAt | date: 'mediumDate' : undefined : ('en-US' | t) }}</td>
           </ng-container>
 
           <ng-container matColumnDef="aging">
-            <th mat-header-cell *matHeaderCellDef>Aging</th>
+            <th mat-header-cell *matHeaderCellDef>{{ 'Aging' | t }}</th>
             <td mat-cell *matCellDef="let balance">
               <app-status-chip [label]="aging(balance).label" [tone]="aging(balance).tone" />
             </td>
@@ -77,11 +73,7 @@
           <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
           <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
         </table>
-      </div>
-
-      <p class="billing__count" role="status">
-        {{ balances().length }} outstanding {{ balances().length === 1 ? 'balance' : 'balances' }}
-      </p>
+      </app-paged-table>
     }
   </mat-card-content>
 </mat-card>

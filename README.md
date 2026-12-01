@@ -78,31 +78,23 @@ npx serve dist/spotgo-admin-web-app/browser
 
 ---
 
-## Configuración: mock o backend real
+## Conexión local al backend
 
-Toda la configuración de runtime vive en **`src/environments/environment.ts`**:
+1. Levanta `spotgo-backend` en el puerto 8080 con PostgreSQL. Sigue la sección de configuración
+   de su README para crear el primer SuperAdmin. Para una prueba aislada, usa una base local
+   dedicada con el perfil `production` y los parámetros de PostgreSQL y bootstrap de ese perfil.
+2. Ejecuta `npm ci` y `npm start`. Abre `http://localhost:4200` e inicia sesión con el SuperAdmin.
+   El servidor de Angular reenvía `/api/v1` a `http://127.0.0.1:8080` con `proxy.conf.json`.
+3. El alta de clientes y Parking Admins utiliza el proveedor de correo configurado en el backend.
+   Para pruebas locales, `RESEND_API_URL` puede apuntar a un receptor de pruebas y el backend
+   requiere también `RESEND_API_KEY` y `APP_PASSWORD_RESET_FROM_EMAIL`.
 
-```ts
-export const environment = {
-  useMockApi: true,     // true → datos sembrados en memoria
-  apiBaseUrl: '/api/v1', // ruta base del contrato REST documentado
-  production: false,
-} as const;
-```
-
-- **`useMockApi: true`** (valor actual): el interceptor `mock-api.interceptor.ts` responde las
-  llamadas a `/api/v1/...` con datos sembrados que respetan **exactamente** los nombres de campo,
-  enums, estados y estructuras del contrato REST. Ninguna pantalla toca la red.
-- **`useMockApi: false`**: las mismas peticiones viajan al backend real usando `apiBaseUrl`.
-
-Los módulos de datos sembrados se registran empujando rutas en `MOCK_ROUTES`
-(archivo `src/app/core/api/mock-api.interceptor.ts`). Si una ruta no está registrada, el
-interceptor devuelve un `404` con el formato de error documentado
-(`{ "code": "...", "message": "..." }`) en lugar de fallar por red.
-
-**El equipo de backend solo debe cambiar `environment.ts`; ninguna pantalla ni servicio se modifica.**
+Para una demo con datos en memoria, cambia `useMockApi` a `true` en
+`src/environments/environment.ts`. El proxy de Angular se aplica durante `npm start`. En un
+servidor estático, configura el reenvío de `/api/v1` o define el origen de la API en `apiBaseUrl`.
 
 ---
+
 
 ## Acceso (Parte 2)
 
@@ -146,8 +138,8 @@ Rutas bajo el shell (requieren sesión de SuperAdmin):
 | Ruta | Pantalla |
 | --- | --- |
 | `/tenants` | Lista de clientes B2B: búsqueda por nombre/dirección/UUID y filtro por `ACTIVE`/`SUSPENDED` |
-| `/tenants/onboard` | Wizard de 4 pasos: empresa → Parking Facility → Parking Admin → confirmación |
-| `/tenants/{tenantId}` | Detalle: empresa, facility (dirección + coordenadas), contacto y `rules` JSONB; acciones **Edit**, **Suspend / Activate** (con confirmación) y **Add Parking Admin** (solo si el Tenant está activo; abre `/accounts/provision` con el Tenant preseleccionado) |
+| Modal **Register client** | Wizard de 4 pasos: empresa → Parking Facility → Parking Admin → confirmación |
+| `/tenants/{tenantId}` | Detalle: empresa, facility (dirección + coordenadas), contacto y `rules` JSONB; acciones **Edit**, **Suspend / Activate** (con confirmación) y **Add Parking Admin** (solo si el Tenant está activo; abre el modal con el Tenant preseleccionado) |
 | `/tenants/{tenantId}/edit` | Edición de empresa, contacto, facility y *operating rules* (tarifa, tolerancia, retención, reglas de convivencia) |
 
 Endpoints del contrato usados:
@@ -160,12 +152,9 @@ Endpoints del contrato usados:
 | `PUT /api/v1/tenants/{tenantId}` | Edición de datos/rules y cambio de estado `ACTIVE` ⇄ `SUSPENDED` (el contrato no define un endpoint de estado propio: se reenvía el Tenant completo con el nuevo `status`) |
 | `POST /api/v1/tenants` | Disponible en el servicio y en el mock (la UI usa `onboard`) |
 
-> **Nota de contrato:** la documentación describe la operación `onboard` pero no publica su
-> esquema JSON. El payload (`name`, `address`, `coordinates`, `contactData`, `rules`,
-> `parkingAdmin {email, firstName, lastName, phone}`) está construido con los campos
-> documentados de `Tenant` (`23-bounded-3.md`) y `Profile` (`21-bounded-1.md`); la respuesta
-> devuelve `tenant`, `adminAccountId`, `adminProfileId`, `invitationEmail` e
-> `invitationSent`. **Confirmar con el equipo de backend** antes de integrar.
+El alta envía `{tenant, parkingAdmin}`. El backend devuelve `tenant`, `parkingAdmin`,
+`roleAssignment` y `profile` después de aceptar el correo de invitación. Si el proveedor
+de correo falla, el backend revierte el alta y devuelve `503`.
 
 Escenarios US14 cubiertos:
 
@@ -184,9 +173,9 @@ Rutas bajo el shell (requieren sesión de SuperAdmin):
 | Ruta | Pantalla |
 | --- | --- |
 | `/accounts` | Lista de cuentas con rol, Tenant y estado; búsqueda por email/UUID y filtros por rol y estado |
-| `/accounts/provision` | Formulario para provisionar un Parking Admin ligado a un Tenant activo (admite `?tenantId=` para preseleccionarlo) |
+| Modal **Provision Parking Admin** | Formulario para provisionar un Parking Admin ligado a un Tenant activo |
 | `/accounts/{accountId}` | Detalle: cuenta, asignación de rol, actividad reciente; acciones **Assign role** y **Change status** |
-| `/audit` | Auditoría paginada por el servidor, con filtro por cuenta en la URL (`/audit?accountId=…`) |
+| `/audit` | Auditoría paginada por el servidor, con filtros por cuenta y acción en la URL (`/audit?accountId=…`) |
 
 Endpoints del contrato usados:
 
@@ -198,7 +187,8 @@ Endpoints del contrato usados:
 | `PUT /api/v1/accounts/{accountId}/role` | Asignar rol y, para `PARKING_ADMIN`, su Tenant |
 | `PATCH /api/v1/accounts/{accountId}/status` | Cambiar el estado (`ACTIVE`, `SUSPENDED`, `LOCKED`, `INACTIVE`) |
 | `POST /api/v1/accounts/parking-admin` | Provisionar un Parking Admin (US15) |
-| `GET /api/v1/audit-entries?page&size[&accountId]` | Auditoría paginada y filtrada por cuenta |
+| `GET /api/v1/audit-entries` | Auditoría por fecha descendente, con 25 filas por página y filtros por cuenta y acción |
+| `GET /api/v1/audit-entries/actions` | Opciones para el filtro de acciones |
 
 Reglas aplicadas en la UI y emuladas por el mock:
 
@@ -212,28 +202,17 @@ Reglas aplicadas en la UI y emuladas por el mock:
 
 Escenarios US15 cubiertos:
 
-1. **Habilitación correcta** → crea la cuenta (`PENDING`) con el único rol `PARKING_ADMIN`, su
+1. **Habilitación correcta** → crea la cuenta con el único rol `PARKING_ADMIN`, su
    perfil y su Tenant, y muestra el aviso de invitación enviada. En el mock se muestra además el
    código de configuración para la demo.
 2. **Datos inválidos o duplicados** → validación por campo; solo se listan Tenants activos; el
-   backend rechaza Tenant inactivo (`409 TENANT_INACTIVE`) y email repetido
-   (`409 DUPLICATE_ACCOUNT`) y la UI muestra la causa sin crear nada.
+   backend rechaza Tenant inactivo y correo repetido con `409`; la UI muestra la causa.
 3. **Restricción del registro público** → no aplica a esta consola: el registro público solo crea
    `DRIVER`; esta app es el único lugar donde se crean cuentas Parking Admin.
 
-> **Nota de contrato:** la documentación nombra estas operaciones pero no publica varios esquemas.
-> Se asumió y **debe confirmarse con el equipo de backend**:
->
-> - `POST /accounts/parking-admin`: request `{email, firstName, lastName, phone, tenantId}`;
->   respuesta `{accountId, profileId, email, tenantId, roleType, status, invitationSent}`
->   (`setupCode` solo existe en el mock).
-> - `PUT /accounts/{id}/role`: request `{roleType, tenantId}`; respuesta `RoleAssignment`. La UI no
->   edita `validFrom`/`validTo`.
-> - `GET /accounts`: arreglo plano de `Account` sin rol (de ahí una petición de rol por fila). Si el
->   backend los incluye o pagina la lista, solo cambia `AccountsService.listWithRoles()`.
-> - `GET /audit-entries`: envoltorio estilo Spring `Page` (`content`, `number`, `size`,
->   `totalElements`, `totalPages`) con `page` base 0. El campo `accountId` es nulo para intentos sin
->   identidad autenticada.
+El backend pagina `GET /accounts` y `GET /audit-entries` con `page` desde cero.
+La lista de cuentas recorre las páginas y consulta el rol de cada cuenta. El alta de un
+Parking Admin devuelve `account`, `roleAssignment` y `profile`.
 
 ## Facturación B2B (Parte 5 · US22)
 
@@ -246,7 +225,7 @@ shell (requieren sesión de SuperAdmin), organizadas como pestañas con URL prop
 | `/billing/subscriptions` | Suscripciones por Tenant con el *snapshot* del plan (periodo, spots facturados, precio mensual y total del periodo); búsqueda por Tenant/plan/UUID, filtro por estado y resumen (activas, recurrente mensual, vencidas) |
 | `/billing/plans` | Catálogo de planes y **cotizador** (S/ 30 de uso del app + S/ 1 por Parking Spot, por mes). Permite precargar los spots desde un Tenant |
 | `/billing/documents` | Boletas y facturas electrónicas (`ISSUED`/`VOID`): búsqueda, filtros por tipo y estado y diálogo con el detalle y los `taxData` |
-| `/billing/balances` | Resumen de saldos pendientes: total, Tenants con saldo, saldos vencidos y antigüedad de cada uno |
+| `/billing/balances` | Resumen de cargos pendientes de conductores por Tenant, con importe y antigüedad |
 
 Endpoints del contrato usados (todos `GET`, solo `SUPER_ADMIN`):
 
@@ -254,11 +233,11 @@ Endpoints del contrato usados (todos `GET`, solo `SUPER_ADMIN`):
 | --- | --- |
 | `GET /api/v1/subscriptions` | Tabla de suscripciones |
 | `GET /api/v1/subscriptions/plans` | Catálogo de planes |
-| `GET /api/v1/subscriptions/plans/{code}/quote?parkingSpotCount=` | Cotizador (el cálculo siempre lo hace el backend) |
-| `GET /api/v1/billing-documents` | Tabla de documentos |
+| `GET /api/v1/subscriptions/plans/{code}/estimate?parkingSpotCount=` | Cotizador (el cálculo siempre lo hace el backend) |
+| `GET /api/v1/billing-documents/all` | Tabla de documentos |
 | `GET /api/v1/outstanding-balances` | Saldos pendientes |
 | `GET /api/v1/parking-zones?tenantId=` | Zonas del Tenant elegido en el cotizador (solo descriptivo) |
-| `GET /api/v1/parking-spots?tenantId=` | Cuenta de spots registrados del Tenant, que precarga el cotizador |
+| `GET /api/v1/parking-spots?zoneId=` | Spots registrados por zona, que se suman para precargar el cotizador |
 
 Reglas aplicadas en la UI y emuladas por el mock:
 
@@ -268,26 +247,13 @@ Reglas aplicadas en la UI y emuladas por el mock:
   catálogo vigente.
 - Un documento solo trae `paymentId`: el Tenant se resuelve por la suscripción pagada con él. Si esa
   consulta falla, la columna muestra «—» y la tabla sigue funcionando.
-- Las fechas de periodo y vencimiento se muestran en UTC para que un día no se corra por zona horaria.
+- Las fechas visibles se formatean en la zona horaria local del navegador. El API conserva los instantes en UTC.
 - El cotizador valida el número de spots (entero entre 0 y 10000); cualquier edición invalida la
   cotización mostrada.
 
-> **Nota de contrato:** la documentación nombra estos recursos pero no publica varios esquemas.
-> Se asumió y **debe confirmarse con el equipo de backend**:
->
-> - `GET /subscriptions/plans/{code}/quote`: parámetro de consulta `parkingSpotCount`; respuesta
->   `{planCode, billingPeriodMonths, parkingSpotCount, appUsagePrice, pricePerIotDevice,
->   monthlyAmount, totalAmount, currency}`.
-> - Los precios del plan son **mensuales** (S/ 30 y S/ 1 por mes) y no hay descuento por periodo
->   largo. Los códigos de plan del mock (`MONTHLY`, `QUARTERLY`, `ANNUAL`) son sembrados.
-> - `GET /outstanding-balances`: `{balanceId, tenantId, subscriptionId, amount, currency, dueAt}`.
->   No se sabe si el saldo es del Tenant (B2B) o del conductor; se asumió del Tenant.
-> - `GET /parking-zones` y `GET /parking-spots`: filtro `tenantId` y campos mínimos
->   (`zoneId`/`spotId`, `tenantId`, `name`/`label`). El cotizador solo cuenta elementos; si el backend
->   pagina estas listas habrá que usar el total en lugar de `length`.
-> - `taxData` es un objeto libre: el diálogo muestra todas sus entradas sin asumir claves.
-> - Los catálogos de enums de `SubscriptionStatus`, `BillingDocumentStatus` y los tipos de documento
->   siguen exactamente lo documentado.
+El catálogo de empresas usa el código `TENANT_MONTHLY`. Los saldos abiertos se vinculan
+al cargo de un conductor y al Tenant de la reserva. Los saldos regularizados quedan fuera
+del total. La lista de documentos incluye los comprobantes que el backend tiene registrados.
 
 ## Calidad: tests, lint y accesibilidad (Parte 6)
 
@@ -421,23 +387,29 @@ todos los componentes de Material heredan la paleta SpotGo automáticamente.
 
 ---
 
-## Despliegue en Render (Static Site)
+## Despliegue en Render
 
-1. Crea un **New + Static Site** apuntando al repositorio.
-2. Configura:
-   - **Build Command:** `npm install && npm run build`
-   - **Publish Directory:** `dist/spotgo-admin-web-app/browser`
-   - **Node Version** (Environment): `22`
-3. Activa el **rewrite de SPA** para que las rutas del lado del cliente funcionen al recargar:
-   *Static Site → Redirects & Rewrites → Add rewrite*
-   - **Source:** `/*`
-   - **Destination:** `/index.html`
-   - **Action:** `rewrite`
-4. Para apuntar al backend real, define `useMockApi: false` y `apiBaseUrl` con la URL pública
-   del API antes de compilar (o edita `src/environments/environment.ts`).
+Usa el `render.yaml` de este repositorio para crear el Static Site. Si ya existe un sitio, aplica
+estos valores en su configuración.
 
-El build de producción genera los hashes de salida (`outputHashing: all`), por lo que los
-estáticos se pueden servir con caché largo.
+| Parámetro | Valor |
+| --- | --- |
+| Build Command | `npm ci --include=dev && npm run build:render` |
+| Publish Directory | `dist/spotgo-admin-web-app/browser` |
+| Node | `22` |
+| Rewrite SPA | `/*` → `/index.html` |
+| `SPOTGO_API_BASE_URL` | URL HTTPS pública del backend terminada en `/api/v1` |
+
+Configura `CORS_ALLOWED_ORIGIN` en el **backend** con el origen HTTPS exacto del Static Site,
+sin ruta ni barra final. Despliega primero el backend actualizado para habilitar las rutas que usa
+el panel. El backend debe tener Resend configurado con `RESEND_API_KEY` y
+`APP_PASSWORD_RESET_FROM_EMAIL` para las invitaciones.
+
+El build valida e incorpora la URL pública al HTML generado. Configura las credenciales de
+PostgreSQL, JWT y Resend únicamente en el backend. Para comprobar el sitio publicado, abre
+`/accounts` directamente, inicia sesión y verifica que el navegador consulte el backend
+configurado. Desde **Accounts → Invite SuperAdmin**, se envía un código de un solo uso.
+La persona invitada lo canjea en **Use a setup or password reset code** y elige su contraseña.
 
 ---
 

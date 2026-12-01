@@ -5,7 +5,7 @@
 
 .quote__form {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
   gap: 0 16px;
   margin-top: 16px;
 }
@@ -14,12 +14,13 @@
   grid-column: 1 / -1;
   display: flex;
   justify-content: flex-end;
+  gap: 8px;
 }
 
 .quote__note {
   margin: 0 0 16px;
   padding: 12px;
-  border-radius: 8px;
+  border-radius: var(--spotgo-control-radius);
   background: var(--mat-sys-surface-container-high);
   color: var(--mat-sys-on-surface);
   font-size: 0.875rem;
@@ -28,7 +29,7 @@
 
 .quote__result {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
   gap: 16px;
   margin: 16px 0 0;
 
@@ -68,4 +69,9 @@
     font-size: 1.375rem;
     font-weight: 700;
   }
+}
+
+.plan-table {
+  display: block;
+  margin-top: 16px;
 }

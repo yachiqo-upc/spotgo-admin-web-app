@@ -1,26 +1,24 @@
 <section class="page">
   <header class="page__header">
-    <h1 class="page__title">Billing</h1>
+    <h1 class="page__title">{{ 'Billing' | t }}</h1>
     <p class="page__subtitle">
-      B2B billing of SpotGo: subscriptions, plans, electronic documents and balances. Query only.
+      {{ 'Business subscriptions and plans, electronic documents, and open driver balances.' | t }}
     </p>
   </header>
 
-  <nav mat-tab-nav-bar [tabPanel]="panel" class="billing__tabs" aria-label="Billing sections">
+  <nav class="billing__tabs" [attr.aria-label]="'Billing sections' | t">
     @for (tab of tabs; track tab.link) {
       <a
-        mat-tab-link
+        class="billing__tab"
         [routerLink]="tab.link"
-        routerLinkActive
-        #rla="routerLinkActive"
-        [active]="rla.isActive"
+        routerLinkActive="billing__tab--active"
+        ariaCurrentWhenActive="page"
       >
-        {{ tab.label }}
+        <mat-icon aria-hidden="true">{{ tab.icon }}</mat-icon>
+        <span>{{ (tab.label) | t }}</span>
       </a>
     }
   </nav>
 
-  <mat-tab-nav-panel #panel class="billing__panel">
-    <router-outlet />
-  </mat-tab-nav-panel>
+  <router-outlet />
 </section>

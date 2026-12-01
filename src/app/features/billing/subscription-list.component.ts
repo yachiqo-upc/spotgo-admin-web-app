@@ -1,3 +1,4 @@
+import { TranslatePipe } from '../../core/i18n/translate.pipe';
 import { DatePipe } from '@angular/common';
 import {
   ChangeDetectionStrategy,
@@ -22,6 +23,8 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSelectModule } from '@angular/material/select';
 import { MatTableModule } from '@angular/material/table';
 
+import { PagedTableComponent } from '../../shared/table-pagination/paged-table.component';
+
 import {
   SUBSCRIPTION_STATUSES,
   SubscriptionStatus,
@@ -34,7 +37,6 @@ import { StatusChipComponent } from '../../shared/status-chip/status-chip.compon
 import {
   enumLabel,
   formatMoney,
-  monthsLabel,
   planLabel,
   snapshotMonthly,
   snapshotTotal,
@@ -52,6 +54,7 @@ type StatusFilter = 'ALL' | SubscriptionStatus;
   selector: 'app-subscription-list',
   standalone: true,
   imports: [
+    TranslatePipe,
     DatePipe,
     RouterLink,
     MatButtonModule,
@@ -62,6 +65,7 @@ type StatusFilter = 'ALL' | SubscriptionStatus;
     MatProgressSpinnerModule,
     MatSelectModule,
     MatTableModule,
+    PagedTableComponent,
     StatusChipComponent,
   ],
   templateUrl: './subscription-list.component.html',
@@ -85,7 +89,6 @@ export class SubscriptionListComponent implements OnInit {
   readonly statusLabel = enumLabel;
   readonly statusTone = subscriptionStatusTone;
   readonly planLabel = planLabel;
-  readonly monthsLabel = monthsLabel;
   readonly money = formatMoney;
   readonly monthly = snapshotMonthly;
   readonly total = snapshotTotal;

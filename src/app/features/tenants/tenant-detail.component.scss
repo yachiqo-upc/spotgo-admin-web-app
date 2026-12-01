@@ -2,26 +2,6 @@
   display: block;
 }
 
-.tenant__success {
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
-  margin: 12px 0 0;
-  padding: 12px;
-  border-radius: 8px;
-  background: var(--mat-sys-tertiary-container);
-  color: var(--mat-sys-on-tertiary-container);
-  font-size: 0.875rem;
-  line-height: 1.4;
-
-  mat-icon {
-    flex-shrink: 0;
-    font-size: 20px;
-    width: 20px;
-    height: 20px;
-  }
-}
-
 .tenant__heading {
   display: flex;
   flex-wrap: wrap;
@@ -36,36 +16,22 @@
   gap: 8px;
 }
 
-.tenant__chip {
-  display: inline-block;
-  margin-right: 8px;
-  padding: 3px 10px;
-  border-radius: 999px;
-  font-size: 0.688rem;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-
-.tenant__chip--active {
-  background: var(--mat-sys-tertiary-container);
-  color: var(--mat-sys-on-tertiary-container);
-}
-
-.tenant__chip--suspended {
-  background: var(--mat-sys-error-container);
-  color: var(--mat-sys-on-error-container);
-}
-
 .tenant__id {
+  margin-inline-start: 8px;
   font-size: 0.75rem;
   color: var(--mat-sys-on-surface-variant);
 }
 
 .tenant__grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 16px;
+}
+
+@media (max-width: 760px) {
+  .tenant__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 .tenant__rules {
@@ -75,7 +41,7 @@
 .tenant__fields {
   margin: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
   gap: 16px;
 
   dt {
@@ -128,34 +94,10 @@
     margin: 12px 0 0;
     padding: 12px;
     overflow-x: auto;
-    border-radius: 8px;
+    border-radius: var(--spotgo-control-radius);
     background: var(--mat-sys-surface-container-lowest);
     color: var(--mat-sys-on-surface);
     font-size: 0.8125rem;
     line-height: 1.5;
   }
-}
-
-.tenant__state {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 12px;
-  padding: 40px 16px;
-  text-align: center;
-  color: var(--mat-sys-on-surface-variant);
-
-  mat-icon {
-    font-size: 32px;
-    width: 32px;
-    height: 32px;
-  }
-
-  p {
-    margin: 0;
-  }
-}
-
-.tenant__state--error {
-  color: var(--mat-sys-error);
 }

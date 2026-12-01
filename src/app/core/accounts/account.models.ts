@@ -99,11 +99,18 @@ export interface Page<T> {
   readonly totalPages: number;
 }
 
+/** Removes the target account UUID appended to administrative action codes. */
+export function auditActionCode(action: string): string {
+  return action.replace(/ [\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i, '');
+}
+
 /** Query of `GET /audit-entries`. */
 export interface AuditQuery {
   readonly page: number;
   readonly size: number;
   readonly accountId?: string;
+  readonly action?: string;
+  readonly result?: string;
 }
 
 /** Account joined with its role assignment, for the admin tables. */

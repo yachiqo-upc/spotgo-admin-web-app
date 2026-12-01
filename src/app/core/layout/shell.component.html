@@ -1,22 +1,94 @@
-<mat-sidenav-container class="shell">
-  <mat-sidenav
-    class="shell__sidenav"
-    [mode]="sidenavMode()"
-    [opened]="sidenavOpen()"
-    (openedChange)="onSidenavOpenedChange($event)"
-  >
+<div class="shell" [class.shell--compact]="compact()" [class.shell--expanded]="sidenavOpen()"
+  (keydown.escape)="closeCompactNavigation()">
+  <mat-toolbar class="shell__toolbar">
+    <button
+      mat-icon-button
+      type="button"
+      [attr.aria-label]="(sidenavOpen() ? 'Collapse navigation menu' : 'Expand navigation menu') | t"
+      [attr.aria-expanded]="sidenavOpen()"
+      aria-controls="primary-sidebar"
+      (click)="toggleSidenav()"
+    >
+      <mat-icon aria-hidden="true">menu</mat-icon>
+    </button>
+
+    <span class="shell__spacer"></span>
+
+    @if (useMockApi) {
+      <span class="shell__toolbar-badge">Mock API</span>
+    }
+
+    <button
+      class="shell__user"
+      type="button"
+      mat-button
+      [matMenuTriggerFor]="userMenu"
+      [attr.aria-label]="'Open account menu' | t"
+    >
+      <span class="shell__user-content">
+        <span class="shell__user-avatar" aria-hidden="true">{{ initial() }}</span>
+        <mat-icon aria-hidden="true">expand_more</mat-icon>
+      </span>
+    </button>
+
+    <mat-menu #userMenu="matMenu" class="spotgo-profile-menu" xPosition="before">
+      <button class="shell__user-card" mat-menu-item type="button" disabled>
+        <span class="shell__user-card-email">{{ email() }}</span>
+      </button>
+      <label class="shell__language-setting">
+        <input
+          #languageToggle
+          type="checkbox"
+          role="menuitemcheckbox"
+          class="shell__language-input"
+          [attr.aria-label]="'Spanish (Latin America)' | t"
+          [attr.aria-checked]="languageToggle.checked"
+          [checked]="language.language() === 'es-419'"
+          (click)="$event.stopPropagation()"
+          (keydown.arrowdown)="$event.preventDefault(); $event.stopPropagation(); signOutAction.focus()"
+          (keydown.arrowup)="$event.preventDefault(); $event.stopPropagation(); signOutAction.focus()"
+          (change)="language.set(languageToggle.checked ? 'es-419' : 'en-US')"
+        />
+        <span class="shell__language-option" aria-hidden="true">
+          <span>{{ 'Language' | t }}</span>
+          <span class="shell__language-toggle">{{ language.language() === 'es-419' ? 'ES' : 'EN' }}</span>
+        </span>
+      </label>
+      <button #signOutAction class="shell__sign-out" mat-menu-item type="button"
+        (keydown.arrowup)="$event.preventDefault(); $event.stopPropagation(); languageToggle.focus()"
+        (keydown.arrowdown)="$event.preventDefault(); $event.stopPropagation(); languageToggle.focus()"
+        (click)="signOut()">
+        <mat-icon aria-hidden="true">logout</mat-icon>
+        <span>{{ 'Sign out' | t }}</span>
+      </button>
+    </mat-menu>
+  </mat-toolbar>
+
+  @if (compact() && sidenavOpen()) {
+    <div class="shell__backdrop" aria-hidden="true" (click)="closeCompactNavigation()"></div>
+  }
+
+  <aside class="shell__sidenav" id="primary-sidebar">
     <div class="shell__brand">
-      <img class="shell__brand-logo" src="assets/spotgo-logo.png" alt="" />
-      <span class="shell__brand-name">SpotGo <strong>Admin</strong></span>
+      <img class="shell__brand-logo" src="assets/spotgo-mark.png" alt="" />
+      <span class="shell__brand-name">SpotGo <strong>{{ 'Administration' | t }}</strong></span>
     </div>
 
-    <nav class="shell__nav" aria-label="Primary">
+    <nav class="shell__nav" [attr.aria-label]="'Primary' | t">
       <mat-nav-list>
         @for (item of navItems; track item.label) {
           @if (item.enabled && item.link) {
-            <a mat-list-item [routerLink]="item.link" routerLinkActive="is-active">
+            <a
+              mat-list-item
+              [routerLink]="item.link"
+              [attr.aria-label]="(item.label) | t"
+              [title]="sidenavOpen() ? '' : (item.label | t)"
+              routerLinkActive="is-active"
+              ariaCurrentWhenActive="page"
+              (click)="closeCompactNavigation()"
+            >
               <mat-icon matListItemIcon aria-hidden="true">{{ item.icon }}</mat-icon>
-              <span matListItemTitle>{{ item.label }}</span>
+              <span matListItemTitle>{{ (item.label) | t }}</span>
             </a>
           } @else {
             <button
@@ -27,63 +99,16 @@
               [attr.aria-disabled]="true"
             >
               <mat-icon matListItemIcon aria-hidden="true">{{ item.icon }}</mat-icon>
-              <span matListItemTitle>{{ item.label }}</span>
-              <span matListItemMeta class="shell__nav-badge">Soon</span>
+              <span matListItemTitle>{{ (item.label) | t }}</span>
+              <span matListItemMeta class="shell__nav-badge">{{ 'Soon' | t }}</span>
             </button>
           }
         }
       </mat-nav-list>
     </nav>
+  </aside>
 
-    <div class="shell__sidenav-footer">
-      <span class="shell__role">SuperAdmin console</span>
-    </div>
-  </mat-sidenav>
-
-  <mat-sidenav-content>
-    <mat-toolbar class="shell__toolbar">
-      <button
-        mat-icon-button
-        type="button"
-        aria-label="Toggle navigation menu"
-        (click)="toggleSidenav()"
-      >
-        <mat-icon aria-hidden="true">menu</mat-icon>
-      </button>
-
-      <span class="shell__toolbar-title">SpotGo Administration</span>
-      <span class="shell__spacer"></span>
-
-      @if (useMockApi) {
-        <span class="shell__toolbar-badge">Mock API</span>
-      }
-
-      <button
-        class="shell__user"
-        type="button"
-        mat-button
-        [matMenuTriggerFor]="userMenu"
-        aria-label="Open account menu"
-      >
-        <span class="shell__user-avatar" aria-hidden="true">{{ initial() }}</span>
-        <span class="shell__user-email">{{ email() }}</span>
-        <mat-icon aria-hidden="true">expand_more</mat-icon>
-      </button>
-
-      <mat-menu #userMenu="matMenu" xPosition="before">
-        <button class="shell__user-card" mat-menu-item type="button" disabled>
-          <span class="shell__user-card-email">{{ email() }}</span>
-          <span class="shell__user-card-role">{{ role() }}</span>
-        </button>
-        <button mat-menu-item type="button" (click)="signOut()">
-          <mat-icon aria-hidden="true">logout</mat-icon>
-          <span>Sign out</span>
-        </button>
-      </mat-menu>
-    </mat-toolbar>
-
-    <main class="shell__main">
-      <router-outlet />
-    </main>
-  </mat-sidenav-content>
-</mat-sidenav-container>
+  <main class="shell__main">
+    <router-outlet />
+  </main>
+</div>

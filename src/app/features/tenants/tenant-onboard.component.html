@@ -1,302 +1,312 @@
-<section class="page">
-  <header class="page__header">
-    <a mat-button type="button" routerLink="/tenants">
-      <mat-icon aria-hidden="true">arrow_back</mat-icon>
-      <span>Back to tenants</span>
-    </a>
-    <h1 class="page__title">Register B2B client</h1>
-    <p class="page__subtitle">
-      Creates the Tenant, its single Parking Facility and the initial Parking Admin
-      account in one operation (US14).
-    </p>
-  </header>
+<h2 mat-dialog-title>{{ 'Register B2B client' | t }}</h2>
+<mat-dialog-content class="onboard__content" #content>
+  <mat-horizontal-stepper
+    class="onboard__stepper"
+    labelPosition="bottom"
+    (selectionChange)="content.scrollTop = 0"
+  >
+    <!-- Step 1 ---------------------------------------------------------- -->
+    <mat-step [stepControl]="companyForm" [label]="'Company' | t" [editable]="true">
+      <form class="onboard__form" [formGroup]="companyForm" (ngSubmit)="markTouched(companyForm)">
+        <h2 class="onboard__step-title">{{ 'Company data' | t }}</h2>
+        <p class="onboard__hint">{{ 'The legal company that becomes a SpotGo B2B client.' | t }}</p>
 
-  <mat-card class="panel onboard">
-    <mat-card-content>
-      <mat-horizontal-stepper
-        class="onboard__stepper"
-        labelPosition="bottom"
-        #stepper
-      >
-        <!-- Step 1 ---------------------------------------------------------- -->
-        <mat-step [stepControl]="companyForm" label="Company" [editable]="true">
-          <form class="onboard__form" [formGroup]="companyForm" (ngSubmit)="markTouched(companyForm)">
-            <h2 class="onboard__step-title">Company data</h2>
-            <p class="onboard__hint">The legal company that becomes a SpotGo B2B client.</p>
+        <mat-form-field appearance="outline">
+          <mat-label>{{ 'Company name' | t }}</mat-label>
+          <input
+            matInput
+            formControlName="name"
+            placeholder="Miraflores Central Parking"
+            maxlength="120"
+          />
+          <mat-error>{{ (fieldError(companyForm, 'name', 'Company name')) | t }}</mat-error>
+        </mat-form-field>
 
-            <mat-form-field appearance="outline">
-              <mat-label>Company name</mat-label>
-              <input
-                matInput
-                formControlName="name"
-                placeholder="Miraflores Central Parking"
-                maxlength="120"
-              />
-              <mat-error>{{ fieldError(companyForm, 'name', 'Company name') }}</mat-error>
-            </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>RUC</mat-label>
+          <input matInput formControlName="ruc" inputmode="numeric" maxlength="11" placeholder="20000000001" />
+          <mat-error>{{ (fieldError(companyForm, 'ruc', 'RUC')) | t }}</mat-error>
+        </mat-form-field>
 
-            <div class="onboard__row">
-              <mat-form-field appearance="outline">
-                <mat-label>Contact email</mat-label>
-                <input
-                  matInput
-                  type="email"
-                  formControlName="contactEmail"
-                  placeholder="operations@client.pe"
-                />
-                <mat-error>{{ fieldError(companyForm, 'contactEmail', 'Contact email') }}</mat-error>
-              </mat-form-field>
+        <div class="onboard__row">
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'Contact email' | t }}</mat-label>
+            <input
+              matInput
+              type="email"
+              formControlName="contactEmail"
+              placeholder="operations@client.pe"
+            />
+            <mat-error>{{ (fieldError(companyForm, 'contactEmail', 'Contact email')) | t }}</mat-error>
+          </mat-form-field>
 
-              <mat-form-field appearance="outline">
-                <mat-label>Contact phone</mat-label>
-                <input
-                  matInput
-                  formControlName="contactPhone"
-                  placeholder="+51 987 654 321"
-                />
-                <mat-error>{{ fieldError(companyForm, 'contactPhone', 'Contact phone') }}</mat-error>
-              </mat-form-field>
-            </div>
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'Contact phone' | t }}</mat-label>
+            <input
+              matInput
+              formControlName="contactPhone"
+              placeholder="+51 987 654 321"
+            />
+            <mat-error>{{ (fieldError(companyForm, 'contactPhone', 'Contact phone')) | t }}</mat-error>
+          </mat-form-field>
+        </div>
 
-            <mat-form-field appearance="outline">
-              <mat-label>Website (optional)</mat-label>
-              <input matInput formControlName="website" placeholder="https://client.pe" />
-            </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>{{ 'Website' | t }}</mat-label>
+          <input matInput formControlName="website" placeholder="client.pe" />
+          <mat-error>{{ (fieldError(companyForm, 'website', 'Website')) | t }}</mat-error>
+        </mat-form-field>
 
-            <div class="onboard__actions">
-              <button mat-flat-button color="primary" type="button" matStepperNext>
-                Continue
-              </button>
-            </div>
-          </form>
-        </mat-step>
+        <div class="onboard__actions">
+          <button mat-flat-button color="primary" type="button" matStepperNext (click)="markTouched(companyForm)">
+            {{ 'Continue' | t }}
+          </button>
+        </div>
+      </form>
+    </mat-step>
 
-        <!-- Step 2 ---------------------------------------------------------- -->
-        <mat-step [stepControl]="facilityForm" label="Parking facility" [editable]="true">
-          <form class="onboard__form" [formGroup]="facilityForm" (ngSubmit)="markTouched(facilityForm)">
-            <h2 class="onboard__step-title">Parking facility</h2>
-            <p class="onboard__hint">
-              Each Tenant owns exactly one physical facility: address, coordinates
-              and the operating rules stored in its <code>rules</code> JSONB.
-            </p>
+    <!-- Step 2 ---------------------------------------------------------- -->
+    <mat-step [stepControl]="facilityForm" [label]="'Parking facility' | t" [editable]="true">
+      <form class="onboard__form" [formGroup]="facilityForm" (ngSubmit)="markTouched(facilityForm)">
+        <h2 class="onboard__step-title">{{ 'Parking facility' | t }}</h2>
+        <p class="onboard__hint">
+          {{ 'Each Tenant owns exactly one physical facility: address, coordinates' | t }}
+          {{ 'and the operating rules stored in its' | t }} <code>rules</code> JSONB.
+        </p>
 
-            <mat-form-field appearance="outline">
-              <mat-label>Address</mat-label>
-              <input
-                matInput
-                formControlName="address"
-                placeholder="Av. Larco 1234, Miraflores, Lima, Peru"
-                maxlength="240"
-              />
-              <mat-error>{{ fieldError(facilityForm, 'address', 'Address') }}</mat-error>
-            </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>{{ 'Address' | t }}</mat-label>
+          <input
+            matInput
+            formControlName="address"
+            placeholder="Av. Larco 1234, Miraflores, Lima, Peru"
+            maxlength="240"
+          />
+          <mat-error>{{ (fieldError(facilityForm, 'address', 'Address')) | t }}</mat-error>
+        </mat-form-field>
 
-            <div class="onboard__row">
-              <mat-form-field appearance="outline">
-                <mat-label>Latitude</mat-label>
-                <input matInput type="number" step="0.0001" formControlName="latitude" />
-                <mat-error>{{ fieldError(facilityForm, 'latitude', 'Latitude') }}</mat-error>
-              </mat-form-field>
+        <div class="onboard__row">
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'Latitude' | t }}</mat-label>
+            <input #latitudeInput matInput type="number" class="spotgo-number-input" min="-90" max="90" step="0.0001" formControlName="latitude" placeholder="-12.0464" />
+            <app-number-step-controls matSuffix [target]="latitudeInput" label="Latitude" />
+            <mat-error>{{ (fieldError(facilityForm, 'latitude', 'Latitude')) | t }}</mat-error>
+          </mat-form-field>
 
-              <mat-form-field appearance="outline">
-                <mat-label>Longitude</mat-label>
-                <input matInput type="number" step="0.0001" formControlName="longitude" />
-                <mat-error>{{ fieldError(facilityForm, 'longitude', 'Longitude') }}</mat-error>
-              </mat-form-field>
-            </div>
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'Longitude' | t }}</mat-label>
+            <input #longitudeInput matInput type="number" class="spotgo-number-input" min="-180" max="180" step="0.0001" formControlName="longitude" placeholder="-77.0428" />
+            <app-number-step-controls matSuffix [target]="longitudeInput" label="Longitude" />
+            <mat-error>{{ (fieldError(facilityForm, 'longitude', 'Longitude')) | t }}</mat-error>
+          </mat-form-field>
+        </div>
 
-            <h3 class="onboard__subtitle">Tariff and holds</h3>
-            <div class="onboard__row">
-              <mat-form-field appearance="outline">
-                <mat-label>Period (minutes)</mat-label>
-                <input matInput type="number" formControlName="periodMinutes" />
-                <mat-error>{{ fieldError(facilityForm, 'periodMinutes', 'Period') }}</mat-error>
-              </mat-form-field>
+        <h3 class="onboard__subtitle">{{ 'Tariff and holds' | t }}</h3>
+        <div class="onboard__row">
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'Period (minutes)' | t }}</mat-label>
+            <input #periodMinutesInput matInput type="number" class="spotgo-number-input" min="1" formControlName="periodMinutes" placeholder="60" />
+            <app-number-step-controls matSuffix [target]="periodMinutesInput" label="Period (minutes)" />
+            <mat-error>{{ (fieldError(facilityForm, 'periodMinutes', 'Period')) | t }}</mat-error>
+          </mat-form-field>
 
-              <mat-form-field appearance="outline">
-                <mat-label>Price per period (S/)</mat-label>
-                <input matInput type="number" step="0.5" formControlName="pricePerPeriod" />
-                <mat-error>{{ fieldError(facilityForm, 'pricePerPeriod', 'Price per period') }}</mat-error>
-              </mat-form-field>
-            </div>
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'Price per period (S/.)' | t }}</mat-label>
+            <input #pricePerPeriodInput matInput type="number" class="spotgo-number-input" min="0" step="0.5" formControlName="pricePerPeriod" placeholder="4.0" />
+            <app-number-step-controls matSuffix [target]="pricePerPeriodInput" label="Price per period (S/.)" />
+            <mat-error>{{ (fieldError(facilityForm, 'pricePerPeriod', 'Price per period')) | t }}</mat-error>
+          </mat-form-field>
+        </div>
 
-            <div class="onboard__row">
-              <mat-form-field appearance="outline">
-                <mat-label>Overstay tolerance (minutes)</mat-label>
-                <input matInput type="number" formControlName="overstayTolerance" />
-                <mat-error>{{ fieldError(facilityForm, 'overstayTolerance', 'Overstay tolerance') }}</mat-error>
-              </mat-form-field>
+        <div class="onboard__row">
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'Overstay tolerance (minutes)' | t }}</mat-label>
+            <input #overstayToleranceInput matInput type="number" class="spotgo-number-input" min="0" formControlName="overstayTolerance" placeholder="15" />
+            <app-number-step-controls matSuffix [target]="overstayToleranceInput" label="Overstay tolerance (minutes)" />
+            <mat-error>{{ (fieldError(facilityForm, 'overstayTolerance', 'Overstay tolerance')) | t }}</mat-error>
+          </mat-form-field>
 
-              <mat-form-field appearance="outline">
-                <mat-label>Hold duration (minutes)</mat-label>
-                <input matInput type="number" formControlName="lockDuration" />
-                <mat-error>{{ fieldError(facilityForm, 'lockDuration', 'Hold duration') }}</mat-error>
-              </mat-form-field>
-            </div>
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'Hold duration (minutes)' | t }}</mat-label>
+            <input #lockDurationInput matInput type="number" class="spotgo-number-input" min="0" formControlName="lockDuration" placeholder="10" />
+            <app-number-step-controls matSuffix [target]="lockDurationInput" label="Hold duration (minutes)" />
+            <mat-error>{{ (fieldError(facilityForm, 'lockDuration', 'Hold duration')) | t }}</mat-error>
+          </mat-form-field>
+        </div>
 
-            <mat-form-field appearance="outline">
-              <mat-label>Coexistence rules (one per line, optional)</mat-label>
-              <textarea
-                matInput
-                rows="4"
-                formControlName="coexistenceRules"
-                placeholder="Maximum speed of 10 km/h&#10;Do not block circulation lanes"
-              ></textarea>
-            </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>{{ 'Coexistence rules' | t }}</mat-label>
+          <textarea
+            matInput
+            rows="4"
+            formControlName="coexistenceRules"
+            [placeholder]="'Maximum speed of 10 km/h&#10;Do not block circulation lanes' | t"
+          ></textarea>
+          <mat-hint>{{ 'Optional, one rule per line.' | t }}</mat-hint>
+        </mat-form-field>
 
-            <div class="onboard__actions">
-              <button mat-button type="button" matStepperPrevious>Back</button>
-              <button mat-flat-button color="primary" type="button" matStepperNext>
-                Continue
-              </button>
-            </div>
-          </form>
-        </mat-step>
+        <div class="onboard__actions">
+          <button mat-button type="button" matStepperPrevious>{{ 'Back' | t }}</button>
+          <button mat-flat-button color="primary" type="button" matStepperNext>
+            {{ 'Continue' | t }}
+          </button>
+        </div>
+      </form>
+    </mat-step>
 
-        <!-- Step 3 ---------------------------------------------------------- -->
-        <mat-step [stepControl]="adminForm" label="Parking Admin" [editable]="true">
-          <form class="onboard__form" [formGroup]="adminForm" (ngSubmit)="markTouched(adminForm)">
-            <h2 class="onboard__step-title">Initial Parking Admin</h2>
-            <p class="onboard__hint">
-              The account is provisioned internally with the single role
-              <strong>PARKING_ADMIN</strong> for this Tenant, plus its profile and an
-              access invitation sent by email. There is no public sign-up for this role.
-            </p>
+    <!-- Step 3 ---------------------------------------------------------- -->
+    <mat-step [stepControl]="adminForm" [label]="'Parking Admin' | t" [editable]="true">
+      <form class="onboard__form" [formGroup]="adminForm" (ngSubmit)="markTouched(adminForm)">
+        <h2 class="onboard__step-title">{{ 'Initial Parking Admin' | t }}</h2>
+        <p class="onboard__hint">
+          {{ 'The account is provisioned internally with the single role' | t }}
+          <strong>PARKING_ADMIN</strong> {{ 'for this Tenant, plus its profile and an' | t }}
+          {{ 'access invitation sent by email. There is no public sign-up for this role.' | t }}
+        </p>
 
-            <div class="onboard__row">
-              <mat-form-field appearance="outline">
-                <mat-label>First name</mat-label>
-                <input matInput formControlName="firstName" maxlength="80" />
-                <mat-error>{{ fieldError(adminForm, 'firstName', 'First name') }}</mat-error>
-              </mat-form-field>
+        <div class="onboard__row">
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'First name' | t }}</mat-label>
+            <input matInput formControlName="firstName" maxlength="80" />
+            <mat-error>{{ (fieldError(adminForm, 'firstName', 'First name')) | t }}</mat-error>
+          </mat-form-field>
 
-              <mat-form-field appearance="outline">
-                <mat-label>Last name</mat-label>
-                <input matInput formControlName="lastName" maxlength="80" />
-                <mat-error>{{ fieldError(adminForm, 'lastName', 'Last name') }}</mat-error>
-              </mat-form-field>
-            </div>
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'Last name' | t }}</mat-label>
+            <input matInput formControlName="lastName" maxlength="80" />
+            <mat-error>{{ (fieldError(adminForm, 'lastName', 'Last name')) | t }}</mat-error>
+          </mat-form-field>
+        </div>
 
-            <mat-form-field appearance="outline">
-              <mat-label>Email</mat-label>
-              <input
-                matInput
-                type="email"
-                formControlName="email"
-                placeholder="admin@client.pe"
-              />
-              <mat-error>{{ fieldError(adminForm, 'email', 'Email') }}</mat-error>
-            </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>{{ 'Email' | t }}</mat-label>
+          <input
+            matInput
+            type="email"
+            formControlName="email"
+            placeholder="admin@client.pe"
+          />
+          <mat-error>{{ (fieldError(adminForm, 'email', 'Email')) | t }}</mat-error>
+        </mat-form-field>
 
-            <mat-form-field appearance="outline">
-              <mat-label>Phone</mat-label>
-              <input matInput formControlName="phone" placeholder="+51 987 654 321" />
-              <mat-error>{{ fieldError(adminForm, 'phone', 'Phone') }}</mat-error>
-            </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>{{ 'Phone' | t }}</mat-label>
+          <input matInput formControlName="phone" placeholder="+51 987 654 321" />
+          <mat-error>{{ (fieldError(adminForm, 'phone', 'Phone')) | t }}</mat-error>
+        </mat-form-field>
 
-            <div class="onboard__actions">
-              <button mat-button type="button" matStepperPrevious>Back</button>
-              <button mat-flat-button color="primary" type="button" matStepperNext>
-                Review
-              </button>
-            </div>
-          </form>
-        </mat-step>
+        <div class="onboard__actions">
+          <button mat-button type="button" matStepperPrevious>{{ 'Back' | t }}</button>
+          <button mat-flat-button color="primary" type="button" matStepperNext>
+            {{ 'Review' | t }}
+          </button>
+        </div>
+      </form>
+    </mat-step>
 
-        <!-- Step 4 ---------------------------------------------------------- -->
-        <mat-step label="Confirm" [editable]="false">
-          <div class="onboard__form">
-            <h2 class="onboard__step-title">Review and confirm</h2>
-            <p class="onboard__hint">
-              Everything below is created in a single transaction. If any mandatory
-              field is missing, nothing is created (US14 scenario 2).
-            </p>
+    <!-- Step 4 ---------------------------------------------------------- -->
+    <mat-step [label]="'Confirm' | t" [editable]="false">
+      <div class="onboard__form">
+        <h2 class="onboard__step-title">{{ 'Review and confirm' | t }}</h2>
+        <p class="onboard__hint">
+          {{ 'Everything below is created in a single transaction. If any mandatory' | t }}
+          {{ 'field is missing, nothing is created (US14 scenario 2).' | t }}
+        </p>
 
-            <dl class="onboard__summary">
-              <div>
-                <dt>Company</dt>
-                <dd>{{ companyForm.getRawValue().name }}</dd>
-              </div>
-              <div>
-                <dt>Contact</dt>
-                <dd>
-                  {{ companyForm.getRawValue().contactEmail }}
-                  · {{ companyForm.getRawValue().contactPhone }}
-                </dd>
-              </div>
-              <div>
-                <dt>Facility</dt>
-                <dd>{{ facilityForm.getRawValue().address }}</dd>
-              </div>
-              <div>
-                <dt>Coordinates</dt>
-                <dd>
-                  <code>
-                    {{ facilityForm.getRawValue().latitude }},
-                    {{ facilityForm.getRawValue().longitude }}
-                  </code>
-                </dd>
-              </div>
-              <div>
-                <dt>Tariff</dt>
-                <dd>
-                  S/ {{ facilityForm.getRawValue().pricePerPeriod }} per
-                  {{ facilityForm.getRawValue().periodMinutes }} min · overstay
-                  {{ facilityForm.getRawValue().overstayTolerance }} min
-                </dd>
-              </div>
-              <div>
-                <dt>Parking Admin</dt>
-                <dd>
-                  {{ adminForm.getRawValue().firstName }}
-                  {{ adminForm.getRawValue().lastName }}
-                  · {{ adminForm.getRawValue().email }}
-                </dd>
-              </div>
-            </dl>
-
-            <form
-              class="onboard__confirm"
-              [formGroup]="reviewForm"
-              (ngSubmit)="confirm()"
-            >
-              <label class="onboard__checkbox">
-                <input type="checkbox" formControlName="acceptInvitation" />
-                <span>
-                  Send the access invitation to
-                  <strong>{{ adminForm.getRawValue().email }}</strong> and enable this
-                  Parking Admin account.
-                </span>
-              </label>
-
-              @if (error(); as message) {
-                <p class="onboard__alert" role="alert">
-                  <mat-icon aria-hidden="true">error_outline</mat-icon>
-                  <span>{{ message }}</span>
-                </p>
-              }
-
-              @if (submitting()) {
-                <mat-progress-bar mode="indeterminate" />
-              }
-
-              <div class="onboard__actions">
-                <button mat-button type="button" matStepperPrevious [disabled]="submitting()">
-                  Back
-                </button>
-                <button
-                  mat-flat-button
-                  color="primary"
-                  type="submit"
-                  [disabled]="!canConfirm || submitting()"
-                >
-                  Confirm registration
-                </button>
-              </div>
-            </form>
+        <dl class="onboard__summary">
+          <div>
+            <dt>{{ 'Company' | t }}</dt>
+            <dd>{{ companyForm.getRawValue().name }}</dd>
           </div>
-        </mat-step>
-      </mat-horizontal-stepper>
-    </mat-card-content>
-  </mat-card>
-</section>
+          <div>
+            <dt>RUC</dt>
+            <dd>{{ companyForm.getRawValue().ruc }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'Website' | t }}</dt>
+            <dd>{{ companyForm.getRawValue().website }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'Contact' | t }}</dt>
+            <dd>
+              {{ companyForm.getRawValue().contactEmail }}
+              · {{ companyForm.getRawValue().contactPhone }}
+            </dd>
+          </div>
+          <div>
+            <dt>{{ 'Facility' | t }}</dt>
+            <dd>{{ facilityForm.getRawValue().address }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'Coordinates' | t }}</dt>
+            <dd>
+              <code>
+                {{ facilityForm.getRawValue().latitude }},
+                {{ facilityForm.getRawValue().longitude }}
+              </code>
+            </dd>
+          </div>
+          <div>
+            <dt>{{ 'Tariff' | t }}</dt>
+            <dd>
+              S/. {{ facilityForm.getRawValue().pricePerPeriod }} {{ 'per' | t }}
+              {{ facilityForm.getRawValue().periodMinutes }} {{ 'min · overstay' | t }}
+              {{ facilityForm.getRawValue().overstayTolerance }} min
+            </dd>
+          </div>
+          <div>
+            <dt>{{ 'Parking Admin' | t }}</dt>
+            <dd>
+              {{ adminForm.getRawValue().firstName }}
+              {{ adminForm.getRawValue().lastName }}
+              · {{ adminForm.getRawValue().email }}
+            </dd>
+          </div>
+        </dl>
+
+        <form
+          class="onboard__confirm"
+          [formGroup]="reviewForm"
+          (ngSubmit)="confirm()"
+        >
+          <label class="onboard__checkbox">
+            <input type="checkbox" formControlName="acceptInvitation" />
+            <span>
+              {{ 'Send the access invitation to' | t }}
+              <strong>{{ adminForm.getRawValue().email }}</strong> {{ 'and enable this' | t }}
+              {{ 'Parking Admin account.' | t }}
+            </span>
+          </label>
+
+          @if (error(); as message) {
+            <p class="inline-notice inline-notice--error" role="alert">
+              <mat-icon aria-hidden="true">error_outline</mat-icon>
+              <span>{{ (message) | t }}</span>
+            </p>
+          }
+
+          @if (submitting()) {
+            <mat-progress-bar mode="indeterminate" />
+          }
+
+          <div class="onboard__actions">
+            <button mat-button type="button" matStepperPrevious [disabled]="submitting()">
+              {{ 'Back' | t }}
+            </button>
+            <button
+              mat-flat-button
+              color="primary"
+              type="submit"
+              [disabled]="!canConfirm || submitting()"
+            >
+              {{ 'Confirm registration' | t }}
+            </button>
+          </div>
+        </form>
+      </div>
+    </mat-step>
+  </mat-horizontal-stepper>
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button mat-button type="button" (click)="cancel()" [disabled]="submitting()">{{ 'Cancel' | t }}</button>
+</mat-dialog-actions>

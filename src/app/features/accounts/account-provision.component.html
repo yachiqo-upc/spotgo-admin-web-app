@@ -1,125 +1,108 @@
-<section class="page">
-  <header class="page__header">
-    <a mat-button type="button" routerLink="/accounts">
-      <mat-icon aria-hidden="true">arrow_back</mat-icon>
-      <span>Back to accounts</span>
-    </a>
-    <h1 class="page__title">Provision Parking Admin</h1>
-    <p class="page__subtitle">
-      Creates a Parking Admin account for one active Tenant and emails the access setup code (US15).
-    </p>
-  </header>
+<h2 mat-dialog-title>{{ 'Provision Parking Admin' | t }}</h2>
 
-  @if (loading()) {
-    <div class="provision__state" role="status">
-      <mat-spinner diameter="40" />
-      <p>Loading tenants…</p>
-    </div>
-  } @else if (loadError(); as message) {
-    <div class="provision__state provision__state--error" role="alert">
-      <mat-icon aria-hidden="true">error_outline</mat-icon>
-      <p>{{ message }}</p>
-      <button mat-stroked-button type="button" (click)="reload()">Retry</button>
-    </div>
-  } @else if (result(); as created) {
-    <mat-card class="panel provision">
-      <mat-card-content>
-        <p class="provision__success" role="status">
-          <mat-icon aria-hidden="true">check_circle</mat-icon>
-          <span>
-            Parking Admin account created for <strong>{{ created.email }}</strong> in
-            <strong>{{ tenantName(created.tenantId) }}</strong>. The account is
-            <strong>{{ created.status }}</strong> until the admin completes the setup.
-          </span>
-        </p>
+<form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+  <mat-dialog-content>
+    @if (loading()) {
+      <div class="view-state" role="status">
+        <mat-spinner diameter="40" />
+        <p>{{ 'Loading tenants…' | t }}</p>
+      </div>
+    } @else if (loadError(); as message) {
+      <div class="view-state view-state--error" role="alert">
+        <mat-icon aria-hidden="true">error_outline</mat-icon>
+        <p>{{ (message) | t }}</p>
+        <button mat-stroked-button type="button" (click)="reload()">{{ 'Retry' | t }}</button>
+      </div>
+    } @else if (result(); as created) {
+      <p class="inline-notice inline-notice--success" role="status">
+        <mat-icon aria-hidden="true">check_circle</mat-icon>
+        <span>
+          {{ 'Parking Admin account created for' | t }} <strong>{{ created.email }}</strong> {{ 'in' | t }}
+          <strong>{{ tenantName(created.tenantId) }}</strong>.
+        </span>
+      </p>
 
-        @if (created.invitationSent) {
-          <p class="provision__hint">The setup code was sent to {{ created.email }}.</p>
-        }
-
-        @if (created.setupCode; as code) {
-          <div class="provision__code" role="group" aria-label="Demo setup code">
-            <span class="provision__code-label">Setup code (mock API only)</span>
-            <code>{{ code }}</code>
-          </div>
-        }
-
-        <div class="provision__actions">
-          <button mat-button type="button" (click)="provisionAnother()">Provision another</button>
-          <a mat-flat-button color="primary" [routerLink]="['/accounts', created.accountId]">
-            Open account
-          </a>
-        </div>
-      </mat-card-content>
-    </mat-card>
-  } @else {
-    <mat-card class="panel provision">
-      @if (submitting()) {
-        <mat-progress-bar mode="indeterminate" aria-label="Provisioning account" />
+      @if (created.invitationSent) {
+        <p class="provision__hint">{{ 'The setup code was sent to' | t }} {{ created.email }}.</p>
       }
-      <mat-card-content>
-        <form class="provision__form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
-          <div class="provision__row">
-            <mat-form-field appearance="outline">
-              <mat-label>First name</mat-label>
-              <input matInput formControlName="firstName" maxlength="80" />
-              <mat-error>{{ fieldError('firstName', 'First name') }}</mat-error>
-            </mat-form-field>
 
-            <mat-form-field appearance="outline">
-              <mat-label>Last name</mat-label>
-              <input matInput formControlName="lastName" maxlength="80" />
-              <mat-error>{{ fieldError('lastName', 'Last name') }}</mat-error>
-            </mat-form-field>
-          </div>
-
-          <div class="provision__row">
-            <mat-form-field appearance="outline">
-              <mat-label>Email</mat-label>
-              <input matInput type="email" formControlName="email" placeholder="admin@client.pe" />
-              <mat-error>{{ fieldError('email', 'Email') }}</mat-error>
-            </mat-form-field>
-
-            <mat-form-field appearance="outline">
-              <mat-label>Phone</mat-label>
-              <input matInput formControlName="phone" placeholder="+51 987 654 321" />
-              <mat-error>{{ fieldError('phone', 'Phone') }}</mat-error>
-            </mat-form-field>
-          </div>
-
-          <mat-form-field appearance="outline">
-            <mat-label>Tenant</mat-label>
-            <mat-select formControlName="tenantId">
-              @for (tenant of activeTenants(); track tenant.tenantId) {
-                <mat-option [value]="tenant.tenantId">{{ tenant.name }}</mat-option>
-              }
-            </mat-select>
-            <mat-hint>Only active Tenants are listed. A Tenant can have several Parking Admins.</mat-hint>
-            <mat-error>{{ fieldError('tenantId', 'Tenant') }}</mat-error>
+      @if (created.setupCode; as code) {
+        <div class="provision__code" role="group" [attr.aria-label]="'Demo setup code' | t">
+          <span class="provision__code-label">{{ 'Setup code (mock API only)' | t }}</span>
+          <code>{{ code }}</code>
+        </div>
+      }
+    } @else {
+      <div class="provision__form">
+        <div class="provision__row">
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>{{ 'First name' | t }}</mat-label>
+            <input matInput formControlName="firstName" maxlength="80" />
+            <mat-error>{{ (fieldError('firstName', 'First name')) | t }}</mat-error>
           </mat-form-field>
 
-          @if (activeTenants().length === 0) {
-            <p class="provision__alert" role="alert">
-              <mat-icon aria-hidden="true">error_outline</mat-icon>
-              <span>There are no active Tenants. Register or activate a client first.</span>
-            </p>
-          }
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>{{ 'Last name' | t }}</mat-label>
+            <input matInput formControlName="lastName" maxlength="80" />
+            <mat-error>{{ (fieldError('lastName', 'Last name')) | t }}</mat-error>
+          </mat-form-field>
+        </div>
 
-          @if (submitError(); as message) {
-            <p class="provision__alert" role="alert">
-              <mat-icon aria-hidden="true">error_outline</mat-icon>
-              <span>{{ message }}</span>
-            </p>
-          }
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>{{ 'Email' | t }}</mat-label>
+            <input matInput type="email" formControlName="email" placeholder="admin@client.pe" />
+            <mat-error>{{ (fieldError('email', 'Email')) | t }}</mat-error>
+          </mat-form-field>
 
-          <div class="provision__actions">
-            <a mat-button routerLink="/accounts">Cancel</a>
-            <button mat-flat-button color="primary" type="submit" [disabled]="submitting()">
-              Provision account
-            </button>
-          </div>
-        </form>
-      </mat-card-content>
-    </mat-card>
-  }
-</section>
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>{{ 'Phone' | t }}</mat-label>
+            <input matInput formControlName="phone" placeholder="+51 987 654 321" />
+            <mat-error>{{ (fieldError('phone', 'Phone')) | t }}</mat-error>
+          </mat-form-field>
+
+
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label>{{ 'Tenant' | t }}</mat-label>
+          <mat-select formControlName="tenantId">
+            @for (tenant of activeTenants(); track tenant.tenantId) {
+              <mat-option [value]="tenant.tenantId">{{ tenant.name }}</mat-option>
+            }
+          </mat-select>
+          <mat-hint>{{ 'Only active Tenants are listed. A Tenant can have several Parking Admins.' | t }}</mat-hint>
+          <mat-error>{{ (fieldError('tenantId', 'Tenant')) | t }}</mat-error>
+        </mat-form-field>
+
+        @if (activeTenants().length === 0) {
+          <p class="inline-notice inline-notice--error" role="alert">
+            <mat-icon aria-hidden="true">error_outline</mat-icon>
+            <span>{{ 'There are no active Tenants. Register or activate a client first.' | t }}</span>
+          </p>
+        }
+
+        @if (submitError(); as message) {
+          <p class="inline-notice inline-notice--error" role="alert">
+            <mat-icon aria-hidden="true">error_outline</mat-icon>
+            <span>{{ (message) | t }}</span>
+          </p>
+        }
+      </div>
+    }
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    @if (result(); as created) {
+      <button mat-button type="button" mat-dialog-close>{{ 'Done' | t }}</button>
+      <button mat-button type="button" (click)="provisionAnother()">{{ 'Provision another' | t }}</button>
+      <a mat-flat-button [routerLink]="['/accounts', created.accountId]" [mat-dialog-close]="'open-account'">
+        {{ 'Open account' | t }}
+      </a>
+    } @else {
+      <button mat-button type="button" (click)="cancel()" [disabled]="submitting()">{{ 'Cancel' | t }}</button>
+      @if (!loading() && !loadError()) {
+        <button mat-flat-button type="submit" [disabled]="submitting() || activeTenants().length === 0">
+          {{ (submitting() ? 'Provisioning…' : 'Provision account') | t }}
+        </button>
+      }
+    }
+  </mat-dialog-actions>
+</form>

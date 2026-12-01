@@ -47,6 +47,13 @@ export interface AccountView {
   readonly updatedAt: string;
 }
 
+/** IAM returns id; the demo fixtures use the UI's accountId field. */
+export type AccountResponse = AccountView | (Omit<AccountView, 'accountId'> & { id: string });
+
+export function toAccountView(account: AccountResponse): AccountView {
+  return 'accountId' in account ? account : { ...account, accountId: account.id };
+}
+
 /** `GET /api/v1/accounts/me/role` response — the active `RoleAssignment`. */
 export interface RoleAssignmentView {
   readonly roleType: UserRole;

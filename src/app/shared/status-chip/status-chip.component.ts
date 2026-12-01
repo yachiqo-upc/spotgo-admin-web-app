@@ -1,3 +1,4 @@
+import { TranslatePipe } from '../../core/i18n/translate.pipe';
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 
 /** Visual weight of a chip; maps to the SpotGo semantic tokens. */
@@ -8,10 +9,11 @@ export type ChipTone = 'success' | 'warning' | 'danger' | 'neutral';
  * console (account status, audit result, role…).
  */
 @Component({
+  imports: [TranslatePipe],
   selector: 'app-status-chip',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `<span class="chip" [class]="'chip chip--' + tone()">{{ label() }}</span>`,
+  template: `<span class="chip" [class]="'chip chip--' + tone()">{{ (label()) | t }}</span>`,
   styles: `
     .chip {
       display: inline-block;

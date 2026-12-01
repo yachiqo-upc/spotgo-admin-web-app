@@ -1,6 +1,7 @@
+import { TranslatePipe } from '../../core/i18n/translate.pipe';
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, RouterLink, Router } from '@angular/router';
 
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
@@ -15,7 +16,7 @@ import { SignInError } from '../../core/auth/auth.models';
 import { AuthService } from '../../core/auth/auth.service';
 
 /**
- * Sign-in screen of the SuperAdmin console (US09 scenario 1).
+ * Sign-in screen of the SuperAdmin Console (US09 scenario 1).
  *
  * The console has no public registration: every account is provisioned
  * internally, so the page only accepts credentials of an existing SuperAdmin.
@@ -24,7 +25,9 @@ import { AuthService } from '../../core/auth/auth.service';
   selector: 'app-sign-in',
   standalone: true,
   imports: [
+    TranslatePipe,
     ReactiveFormsModule,
+    RouterLink,
     MatButtonModule,
     MatCardModule,
     MatFormFieldModule,
@@ -56,7 +59,12 @@ export class SignInComponent {
   });
 
   readonly submitting = signal(false);
+  readonly showPassword = signal(false);
   readonly error = signal<SignInError | null>(null);
+
+  togglePasswordVisibility(): void {
+    this.showPassword.update((visible) => !visible);
+  }
 
   submit(): void {
     if (this.form.invalid) {

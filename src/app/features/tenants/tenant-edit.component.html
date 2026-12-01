@@ -1,136 +1,109 @@
-<section class="page">
-  <header class="page__header">
-    <a mat-button type="button" [routerLink]="tenant() ? ['/tenants', tenant()!.tenantId] : '/tenants'">
-      <mat-icon aria-hidden="true">arrow_back</mat-icon>
-      <span>Back</span>
-    </a>
-    <h1 class="page__title">Edit tenant</h1>
-    @if (tenant(); as current) {
-      <p class="page__subtitle">
-        {{ current.name }} · <code class="edit__id">{{ current.tenantId }}</code>
+<h2 mat-dialog-title>{{ 'Edit tenant' | t }}</h2>
+<mat-dialog-content>
+  <form id="tenant-edit-form" class="edit__form" [formGroup]="form" (ngSubmit)="save()" novalidate>
+    <h2 class="edit__section">{{ 'Company' | t }}</h2>
+    <mat-form-field appearance="outline">
+      <mat-label>{{ 'Company name' | t }}</mat-label>
+      <input matInput formControlName="name" maxlength="120" />
+      <mat-error>{{ (fieldError('name', 'Company name')) | t }}</mat-error>
+    </mat-form-field>
+
+    <div class="edit__row">
+      <mat-form-field appearance="outline">
+        <mat-label>{{ 'Contact email' | t }}</mat-label>
+        <input matInput type="email" formControlName="contactEmail" />
+        <mat-error>{{ (fieldError('contactEmail', 'Contact email')) | t }}</mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>{{ 'Contact phone' | t }}</mat-label>
+        <input matInput formControlName="contactPhone" />
+        <mat-error>{{ (fieldError('contactPhone', 'Contact phone')) | t }}</mat-error>
+      </mat-form-field>
+    </div>
+
+    <mat-form-field appearance="outline">
+      <mat-label>{{ 'Website (optional)' | t }}</mat-label>
+      <input matInput formControlName="website" />
+    </mat-form-field>
+
+    <h2 class="edit__section">{{ 'Parking facility' | t }}</h2>
+    <mat-form-field appearance="outline">
+      <mat-label>{{ 'Address' | t }}</mat-label>
+      <input matInput formControlName="address" maxlength="240" />
+      <mat-error>{{ (fieldError('address', 'Address')) | t }}</mat-error>
+    </mat-form-field>
+
+    <div class="edit__row">
+      <mat-form-field appearance="outline">
+        <mat-label>{{ 'Latitude' | t }}</mat-label>
+        <input #latitudeInput matInput type="number" class="spotgo-number-input" min="-90" max="90" step="0.0001" formControlName="latitude" />
+        <app-number-step-controls matSuffix [target]="latitudeInput" label="Latitude" />
+        <mat-error>{{ (fieldError('latitude', 'Latitude')) | t }}</mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>{{ 'Longitude' | t }}</mat-label>
+        <input #longitudeInput matInput type="number" class="spotgo-number-input" min="-180" max="180" step="0.0001" formControlName="longitude" />
+        <app-number-step-controls matSuffix [target]="longitudeInput" label="Longitude" />
+        <mat-error>{{ (fieldError('longitude', 'Longitude')) | t }}</mat-error>
+      </mat-form-field>
+    </div>
+
+    <h2 class="edit__section">{{ 'Operating rules' | t }}</h2>
+    <div class="edit__row">
+      <mat-form-field appearance="outline">
+        <mat-label>{{ 'Period (minutes)' | t }}</mat-label>
+        <input #periodMinutesInput matInput type="number" class="spotgo-number-input" min="1" formControlName="periodMinutes" />
+        <app-number-step-controls matSuffix [target]="periodMinutesInput" label="Period (minutes)" />
+        <mat-error>{{ (fieldError('periodMinutes', 'Period')) | t }}</mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>{{ 'Price per period (S/.)' | t }}</mat-label>
+        <input #pricePerPeriodInput matInput type="number" class="spotgo-number-input" min="0" step="0.5" formControlName="pricePerPeriod" />
+        <app-number-step-controls matSuffix [target]="pricePerPeriodInput" label="Price per period (S/.)" />
+        <mat-error>{{ (fieldError('pricePerPeriod', 'Price per period')) | t }}</mat-error>
+      </mat-form-field>
+    </div>
+
+    <div class="edit__row">
+      <mat-form-field appearance="outline">
+        <mat-label>{{ 'Overstay tolerance (minutes)' | t }}</mat-label>
+        <input #overstayToleranceInput matInput type="number" class="spotgo-number-input" min="0" formControlName="overstayTolerance" />
+        <app-number-step-controls matSuffix [target]="overstayToleranceInput" label="Overstay tolerance (minutes)" />
+        <mat-error>{{ (fieldError('overstayTolerance', 'Overstay tolerance')) | t }}</mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>{{ 'Hold duration (minutes)' | t }}</mat-label>
+        <input #lockDurationInput matInput type="number" class="spotgo-number-input" min="0" formControlName="lockDuration" />
+        <app-number-step-controls matSuffix [target]="lockDurationInput" label="Hold duration (minutes)" />
+        <mat-error>{{ (fieldError('lockDuration', 'Hold duration')) | t }}</mat-error>
+      </mat-form-field>
+    </div>
+
+    <mat-form-field appearance="outline">
+      <mat-label>{{ 'Coexistence rules' | t }}</mat-label>
+      <textarea matInput rows="4" formControlName="coexistenceRules"></textarea>
+      <mat-hint>{{ 'Optional, one rule per line.' | t }}</mat-hint>
+    </mat-form-field>
+
+    @if (saveError(); as message) {
+      <p class="inline-notice inline-notice--error" role="alert">
+        <mat-icon aria-hidden="true">error_outline</mat-icon>
+        <span>{{ (message) | t }}</span>
       </p>
     }
-  </header>
-
-  @if (loading()) {
-    <div class="edit__state" role="status">
-      <mat-spinner diameter="40" />
-      <p>Loading tenant…</p>
-    </div>
-  } @else if (loadError(); as message) {
-    <div class="edit__state edit__state--error" role="alert">
-      <mat-icon aria-hidden="true">error_outline</mat-icon>
-      <p>{{ message }}</p>
-      <a mat-stroked-button routerLink="/tenants">Back to tenants</a>
-    </div>
-  } @else {
-    <mat-card class="panel edit">
-      @if (saving()) {
-        <mat-progress-bar mode="indeterminate" aria-label="Saving changes" />
-      }
-      <mat-card-content>
-        <form class="edit__form" [formGroup]="form" (ngSubmit)="save()" novalidate>
-          <h2 class="edit__section">Company</h2>
-          <mat-form-field appearance="outline">
-            <mat-label>Company name</mat-label>
-            <input matInput formControlName="name" maxlength="120" />
-            <mat-error>{{ fieldError('name', 'Company name') }}</mat-error>
-          </mat-form-field>
-
-          <div class="edit__row">
-            <mat-form-field appearance="outline">
-              <mat-label>Contact email</mat-label>
-              <input matInput type="email" formControlName="contactEmail" />
-              <mat-error>{{ fieldError('contactEmail', 'Contact email') }}</mat-error>
-            </mat-form-field>
-
-            <mat-form-field appearance="outline">
-              <mat-label>Contact phone</mat-label>
-              <input matInput formControlName="contactPhone" />
-              <mat-error>{{ fieldError('contactPhone', 'Contact phone') }}</mat-error>
-            </mat-form-field>
-          </div>
-
-          <mat-form-field appearance="outline">
-            <mat-label>Website (optional)</mat-label>
-            <input matInput formControlName="website" />
-          </mat-form-field>
-
-          <h2 class="edit__section">Parking facility</h2>
-          <mat-form-field appearance="outline">
-            <mat-label>Address</mat-label>
-            <input matInput formControlName="address" maxlength="240" />
-            <mat-error>{{ fieldError('address', 'Address') }}</mat-error>
-          </mat-form-field>
-
-          <div class="edit__row">
-            <mat-form-field appearance="outline">
-              <mat-label>Latitude</mat-label>
-              <input matInput type="number" step="0.0001" formControlName="latitude" />
-              <mat-error>{{ fieldError('latitude', 'Latitude') }}</mat-error>
-            </mat-form-field>
-
-            <mat-form-field appearance="outline">
-              <mat-label>Longitude</mat-label>
-              <input matInput type="number" step="0.0001" formControlName="longitude" />
-              <mat-error>{{ fieldError('longitude', 'Longitude') }}</mat-error>
-            </mat-form-field>
-          </div>
-
-          <h2 class="edit__section">Operating rules</h2>
-          <div class="edit__row">
-            <mat-form-field appearance="outline">
-              <mat-label>Period (minutes)</mat-label>
-              <input matInput type="number" formControlName="periodMinutes" />
-              <mat-error>{{ fieldError('periodMinutes', 'Period') }}</mat-error>
-            </mat-form-field>
-
-            <mat-form-field appearance="outline">
-              <mat-label>Price per period (S/)</mat-label>
-              <input matInput type="number" step="0.5" formControlName="pricePerPeriod" />
-              <mat-error>{{ fieldError('pricePerPeriod', 'Price per period') }}</mat-error>
-            </mat-form-field>
-          </div>
-
-          <div class="edit__row">
-            <mat-form-field appearance="outline">
-              <mat-label>Overstay tolerance (minutes)</mat-label>
-              <input matInput type="number" formControlName="overstayTolerance" />
-              <mat-error>{{ fieldError('overstayTolerance', 'Overstay tolerance') }}</mat-error>
-            </mat-form-field>
-
-            <mat-form-field appearance="outline">
-              <mat-label>Hold duration (minutes)</mat-label>
-              <input matInput type="number" formControlName="lockDuration" />
-              <mat-error>{{ fieldError('lockDuration', 'Hold duration') }}</mat-error>
-            </mat-form-field>
-          </div>
-
-          <mat-form-field appearance="outline">
-            <mat-label>Coexistence rules (one per line, optional)</mat-label>
-            <textarea matInput rows="4" formControlName="coexistenceRules"></textarea>
-          </mat-form-field>
-
-          @if (saveError(); as message) {
-            <p class="edit__alert" role="alert">
-              <mat-icon aria-hidden="true">error_outline</mat-icon>
-              <span>{{ message }}</span>
-            </p>
-          }
-
-          <div class="edit__actions">
-            <a mat-button [routerLink]="['/tenants', tenant()!.tenantId]">Cancel</a>
-            <button
-              mat-flat-button
-              color="primary"
-              type="submit"
-              [disabled]="saving() || form.pristine"
-            >
-              Save changes
-            </button>
-          </div>
-        </form>
-      </mat-card-content>
-    </mat-card>
-  }
-</section>
+    @if (saving()) {
+      <mat-progress-bar mode="indeterminate" [attr.aria-label]="'Saving changes' | t" />
+    }
+  </form>
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button mat-button type="button" (click)="cancel()" [disabled]="saving()">{{ 'Cancel' | t }}</button>
+  <button mat-flat-button color="primary" type="submit" form="tenant-edit-form"
+          [disabled]="saving() || form.pristine">
+    {{ 'Save changes' | t }}
+  </button>
+</mat-dialog-actions>

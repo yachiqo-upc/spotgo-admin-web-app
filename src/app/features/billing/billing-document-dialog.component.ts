@@ -1,3 +1,4 @@
+import { TranslatePipe } from '../../core/i18n/translate.pipe';
 import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 
@@ -6,7 +7,7 @@ import { MAT_DIALOG_DATA, MatDialogModule } from '@angular/material/dialog';
 
 import { BillingDocumentView } from '../../core/billing/billing.models';
 import { StatusChipComponent } from '../../shared/status-chip/status-chip.component';
-import { documentStatusTone, documentTypeLabel, enumLabel, humanizeKey } from './billing-format';
+import { currencyLabel, documentStatusTone, documentTypeLabel, enumLabel, humanizeKey } from './billing-format';
 
 /** Input of the document dialog. */
 export interface BillingDocumentDialogData {
@@ -34,14 +35,14 @@ const NUMBER_FORMAT = new Intl.NumberFormat('en-US', {
 @Component({
   selector: 'app-billing-document-dialog',
   standalone: true,
-  imports: [DatePipe, MatButtonModule, MatDialogModule, StatusChipComponent],
+  imports: [TranslatePipe, DatePipe, MatButtonModule, MatDialogModule, StatusChipComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <h2 mat-dialog-title>{{ typeLabel }} {{ data.document.series }}-{{ data.document.documentNumber }}</h2>
+    <h2 mat-dialog-title>{{ typeLabel | t }} {{ data.document.series }}-{{ data.document.documentNumber }}</h2>
     <mat-dialog-content>
       <dl class="doc">
         <div>
-          <dt>Status</dt>
+          <dt>{{ 'Status' | t }}</dt>
           <dd>
             <app-status-chip
               [label]="statusLabel"
@@ -50,35 +51,35 @@ const NUMBER_FORMAT = new Intl.NumberFormat('en-US', {
           </dd>
         </div>
         <div>
-          <dt>Issued</dt>
-          <dd>{{ data.document.issuedAt | date: 'medium' }}</dd>
+          <dt>{{ 'Issued' | t }}</dt>
+          <dd>{{ data.document.issuedAt | date: 'medium' : undefined : ('en-US' | t) }}</dd>
         </div>
         <div>
-          <dt>Legal name</dt>
+          <dt>{{ 'Legal name' | t }}</dt>
           <dd>{{ data.document.legalName }}</dd>
         </div>
         <div>
-          <dt>Tenant</dt>
+          <dt>{{ 'Tenant' | t }}</dt>
           <dd>{{ data.tenantName ?? '—' }}</dd>
         </div>
         <div>
-          <dt>Document ID</dt>
+          <dt>{{ 'Document ID' | t }}</dt>
           <dd class="doc__mono">{{ data.document.documentId }}</dd>
         </div>
         <div>
-          <dt>Payment ID</dt>
+          <dt>{{ 'Payment ID' | t }}</dt>
           <dd class="doc__mono">{{ data.document.paymentId }}</dd>
         </div>
       </dl>
 
-      <h3 class="doc__heading">Tax data</h3>
+      <h3 class="doc__heading">{{ 'Tax data' | t }}</h3>
       @if (taxEntries.length === 0) {
-        <p class="doc__empty">This document carries no tax data.</p>
+        <p class="doc__empty">{{ 'This document carries no tax data.' | t }}</p>
       } @else {
         <dl class="doc">
           @for (entry of taxEntries; track entry.label) {
             <div>
-              <dt>{{ entry.label }}</dt>
+              <dt>{{ entry.label | t }}</dt>
               <dd>{{ entry.value }}</dd>
             </div>
           }
@@ -87,7 +88,7 @@ const NUMBER_FORMAT = new Intl.NumberFormat('en-US', {
     </mat-dialog-content>
 
     <mat-dialog-actions align="end">
-      <button mat-button type="button" mat-dialog-close>Close</button>
+      <button mat-button type="button" mat-dialog-close>{{ 'Close' | t }}</button>
     </mat-dialog-actions>
   `,
   styles: `
@@ -142,6 +143,7 @@ export class BillingDocumentDialogComponent {
     .filter(([, value]) => value !== null && value !== '')
     .map(([key, value]) => ({
       label: humanizeKey(key),
-      value: typeof value === 'number' ? NUMBER_FORMAT.format(value) : String(value),
+      value: key === 'currency' ? currencyLabel(String(value)) :
+        typeof value === 'number' ? NUMBER_FORMAT.format(value) : String(value),
     }));
 }

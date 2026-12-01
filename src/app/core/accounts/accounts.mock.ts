@@ -7,6 +7,7 @@ import { SEED_ACCOUNTS, SeededAccount, resolveAccount } from '../auth/auth.mock'
 import { findMockTenant } from '../tenants/tenants.mock';
 import {
   ACCOUNT_STATUSES,
+  auditActionCode,
   AccountView,
   AssignRoleRequest,
   AuditEntryView,
@@ -75,6 +76,14 @@ export function registerAccountMocks(): void {
       method: 'GET',
       pattern: /\/audit-entries$/,
       handle: (r) => guarded(r, () => listAudit(r)),
+    },
+    {
+      method: 'GET',
+      pattern: /\/audit-entries\/actions$/,
+      handle: (r) => guarded(r, () => ok(
+        [...new Set(auditEntriesNewestFirst().map((entry) => auditActionCode(entry.action)))]
+          .sort(),
+      )),
     },
   );
 }
@@ -262,7 +271,14 @@ function listAudit(request: HttpRequest<unknown>): Observable<HttpEvent<unknown>
   const size = Math.min(100, Math.max(1, toInt(request.params.get('size'), 20)));
   const accountId = request.params.get('accountId');
 
-  const all = auditEntriesNewestFirst().filter((entry) => !accountId || entry.accountId === accountId);
+  const action = request.params.get('action');
+  const result = request.params.get('result');
+  const all = auditEntriesNewestFirst().filter((entry) => {
+    const code = auditActionCode(entry.action);
+    return (!accountId || entry.accountId === accountId) &&
+      (!action || code === action) &&
+      (!result || entry.result === result);
+  });
   const start = page * size;
 
   return ok<Page<AuditEntryView>>({

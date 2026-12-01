@@ -3,7 +3,6 @@ import { Observable, of, throwError } from 'rxjs';
 
 import { environment } from '../../../environments/environment';
 import { MOCK_ROUTES } from '../api/mock-api.interceptor';
-import { recordAudit } from '../accounts/audit.store';
 import { AccountView, RoleAssignmentView, TokenResponse, UserRole } from './auth.models';
 
 /** Access token lifetime of the documented contract (15 minutes). */
@@ -168,21 +167,9 @@ function signIn(request: HttpRequest<unknown>): Observable<HttpEvent<unknown>> {
   const seeded = SEED_ACCOUNTS.find((entry) => entry.account.email.toLowerCase() === email);
 
   if (!seeded || seeded.password !== password || seeded.account.status !== 'ACTIVE') {
-    recordAudit({
-      accountId: seeded?.account.accountId ?? null,
-      action: 'SIGN_IN',
-      result: 'FAILURE',
-      source: 'WEB',
-    });
     return failure(401, 'UNAUTHORIZED', 'Invalid credentials.');
   }
 
-  recordAudit({
-    accountId: seeded.account.accountId,
-    action: 'SIGN_IN',
-    result: 'SUCCESS',
-    source: 'WEB',
-  });
 
   return ok<TokenResponse>({
     ...issueTokens(seeded),

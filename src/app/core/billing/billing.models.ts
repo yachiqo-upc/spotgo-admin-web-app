@@ -54,6 +54,20 @@ export interface SubscriptionPlan {
   readonly price_per_iot_device: number;
 }
 
+export type DriverPlanCode = 'DRIVER_MONTHLY' | 'DRIVER_ANNUAL';
+
+export interface DriverSubscriptionPlan {
+  readonly code: DriverPlanCode;
+  readonly billing_period_months: number;
+  readonly price: number;
+  readonly discount_percent: number;
+}
+
+export interface DriverPlanPrices {
+  readonly price: number;
+  readonly discountPercent: number;
+}
+
 /**
  * Snapshot of the plan stored inside a subscription: the catalog fields at
  * the moment of purchase plus the number of Parking Spots that were billed.
@@ -70,7 +84,8 @@ export interface SubscriptionView {
   readonly tenantId: string;
   readonly plan: PlanSnapshot;
   readonly startAt: string;
-  readonly endAt: string;
+  readonly endAt: string | null;
+  readonly periodEndAt?: string;
   readonly status: SubscriptionStatus;
 }
 
@@ -102,9 +117,9 @@ export interface BillingDocumentView {
 export interface OutstandingBalanceView {
   readonly balanceId: string;
   readonly tenantId: string;
-  readonly subscriptionId: string | null;
+  readonly chargeId: string;
   readonly amount: number;
-  readonly currency: string;
+  readonly status: 'OPEN' | 'REGULARIZED';
   readonly dueAt: string;
 }
 
@@ -144,6 +159,20 @@ export interface ParkingZoneView {
 export interface ParkingSpotView {
   readonly spotId: string;
   readonly zoneId: string;
-  readonly tenantId: string;
-  readonly label: string;
+  readonly code: string;
+}
+
+export interface BillingSummary {
+  readonly currency: string;
+  readonly approvedPayments: number;
+  readonly completedRefunds: number;
+  readonly netCollections: number;
+  readonly outstandingBalances: number;
+}
+
+export const TENANT_MONTHLY_PLAN_CODE = 'TENANT_MONTHLY';
+
+export interface TenantPlanPrices {
+  readonly appUsagePrice: number;
+  readonly pricePerSpot: number;
 }

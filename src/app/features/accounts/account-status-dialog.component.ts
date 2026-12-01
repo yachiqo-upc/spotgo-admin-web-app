@@ -1,5 +1,7 @@
+import { TranslatePipe } from '../../core/i18n/translate.pipe';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { confirmDiscardOnClose } from '../../shared/confirm-dialog/confirm-discard-on-close';
 
 import { MatButtonModule } from '@angular/material/button';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
@@ -24,38 +26,39 @@ export interface AccountStatusDialogData {
 @Component({
   selector: 'app-account-status-dialog',
   standalone: true,
-  imports: [ReactiveFormsModule, MatButtonModule, MatDialogModule, MatFormFieldModule, MatSelectModule],
+  imports: [TranslatePipe, ReactiveFormsModule, MatButtonModule, MatDialogModule, MatFormFieldModule, MatSelectModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <h2 mat-dialog-title>Change account status</h2>
-    <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
-      <mat-dialog-content>
+    <h2 mat-dialog-title>{{ 'Change account status' | t }}</h2>
+    <mat-dialog-content>
+      <form id="status-account-form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
         <p class="dialog__text">
-          <strong>{{ data.email }}</strong> is currently <strong>{{ data.current }}</strong>.
+          <strong>{{ data.email }}</strong> {{ 'is currently' | t }} <strong>{{ (data.current) | t }}</strong>.
         </p>
 
         <mat-form-field appearance="outline" class="dialog__field">
-          <mat-label>New status</mat-label>
+          <mat-label>{{ 'New status' | t }}</mat-label>
           <mat-select formControlName="status" (selectionChange)="selected.set($event.value)">
             @for (status of options; track status) {
-              <mat-option [value]="status">{{ status }}</mat-option>
+              <mat-option [value]="status">{{ status | t }}</mat-option>
             }
           </mat-select>
-          <mat-error>Choose the new status.</mat-error>
+          <mat-error>{{ 'Choose the new status.' | t }}</mat-error>
         </mat-form-field>
 
         @if (revokesSessions()) {
           <p class="dialog__note" role="note">
-            Any status other than ACTIVE revokes the active sessions of this account.
+            {{ 'Any status other than ACTIVE revokes the active sessions of this account.' | t }}
           </p>
         }
-      </mat-dialog-content>
-
-      <mat-dialog-actions align="end">
-        <button mat-button type="button" (click)="cancel()">Cancel</button>
-        <button mat-flat-button type="submit">Apply</button>
-      </mat-dialog-actions>
-    </form>
+      </form>
+    </mat-dialog-content>
+    <mat-dialog-actions align="end">
+      <button mat-button type="button" (click)="cancel()">{{ 'Cancel' | t }}</button>
+      <button mat-flat-button color="primary" type="submit" form="status-account-form" [disabled]="form.invalid">
+        {{ 'Apply' | t }}
+      </button>
+    </mat-dialog-actions>
   `,
   styles: `
     .dialog__text {
@@ -72,7 +75,7 @@ export interface AccountStatusDialogData {
     .dialog__note {
       margin: 0;
       padding: 12px;
-      border-radius: 8px;
+      border-radius: var(--spotgo-control-radius);
       background: var(--mat-sys-surface-container-high);
       color: var(--mat-sys-on-surface);
       font-size: 0.875rem;
@@ -109,7 +112,5 @@ export class AccountStatusDialogComponent {
     this.dialogRef.close(status);
   }
 
-  protected cancel(): void {
-    this.dialogRef.close(undefined);
-  }
+  protected readonly cancel = confirmDiscardOnClose(this.dialogRef, () => this.form.dirty);
 }

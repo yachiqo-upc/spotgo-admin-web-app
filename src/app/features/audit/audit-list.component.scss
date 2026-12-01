@@ -3,24 +3,17 @@
 }
 
 .audit__filters {
-  display: flex;
-  align-items: flex-start;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 16px;
-  flex-wrap: wrap;
   margin-bottom: 8px;
 }
 
-.audit__account {
-  flex: 1 1 320px;
-  max-width: 480px;
-}
-
-.audit__refresh {
-  margin-top: 8px;
-}
-
-.audit__table-wrap {
-  overflow-x: auto;
+@media (max-width: 600px) {
+  .audit__filters {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
 }
 
 .audit__table {
@@ -47,28 +40,4 @@
   font-size: 0.75rem;
   color: var(--mat-sys-on-surface-variant);
   font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
-}
-
-.audit__state {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 12px;
-  padding: 40px 16px;
-  text-align: center;
-  color: var(--mat-sys-on-surface-variant);
-
-  mat-icon {
-    font-size: 32px;
-    width: 32px;
-    height: 32px;
-  }
-
-  p {
-    margin: 0;
-  }
-}
-
-.audit__state--error {
-  color: var(--mat-sys-error);
 }

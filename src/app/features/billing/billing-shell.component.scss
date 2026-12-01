@@ -3,5 +3,64 @@
 }
 
 .billing__tabs {
-  margin-bottom: 16px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+  margin-bottom: 24px;
+  padding: 4px;
+  border: 1px solid var(--mat-sys-outline-variant);
+  border-radius: 18px;
+  background: var(--mat-sys-surface-container-low);
+}
+
+.billing__tab {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  gap: 6px;
+  min-height: 40px;
+  padding: 4px 8px;
+  border: 1px solid transparent;
+  border-radius: var(--spotgo-control-radius);
+  color: var(--mat-sys-on-surface-variant);
+  font-size: 0.8125rem;
+  font-weight: 650;
+  line-height: 1.25;
+  text-align: center;
+  text-decoration: none;
+
+  mat-icon {
+    flex: 0 0 17px;
+    width: 17px;
+    height: 17px;
+    font-size: 17px;
+  }
+
+  &:hover {
+    background: var(--mat-sys-surface-container);
+    color: var(--mat-sys-on-surface);
+  }
+}
+
+.billing__tab--active,
+.billing__tab--active:hover {
+  border-color: color-mix(in srgb, var(--spotgo-action) 32%, transparent);
+  background: color-mix(in srgb, var(--spotgo-action) 12%, transparent);
+  color: var(--spotgo-action);
+}
+
+@media (max-width: 900px) {
+  .billing__tabs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .billing__tab {
+    flex-direction: column;
+    gap: 4px;
+    min-height: 44px;
+    padding-inline: 4px;
+  }
 }
