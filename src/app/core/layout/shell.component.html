@@ -45,7 +45,7 @@
           [attr.aria-checked]="languageToggle.checked"
           [checked]="language.language() === 'es-419'"
           (click)="$event.stopPropagation()"
-          (keydown.arrowdown)="$event.preventDefault(); $event.stopPropagation(); signOutAction.focus()"
+          (keydown.arrowdown)="$event.preventDefault(); $event.stopPropagation(); termsAction.focus()"
           (keydown.arrowup)="$event.preventDefault(); $event.stopPropagation(); signOutAction.focus()"
           (change)="language.set(languageToggle.checked ? 'es-419' : 'en-US')"
         />
@@ -54,8 +54,20 @@
           <span class="shell__language-toggle">{{ language.language() === 'es-419' ? 'ES' : 'EN' }}</span>
         </span>
       </label>
-      <button #signOutAction class="shell__sign-out" mat-menu-item type="button"
+      <a #termsAction mat-menu-item href="https://yachiqo-upc.github.io/spotgo-landing/terms/" target="_blank" rel="noopener noreferrer"
         (keydown.arrowup)="$event.preventDefault(); $event.stopPropagation(); languageToggle.focus()"
+        (keydown.arrowdown)="$event.preventDefault(); $event.stopPropagation(); privacyAction.focus()">
+        <mat-icon aria-hidden="true">description</mat-icon>
+        <span>{{ 'Terms' | t }}</span>
+      </a>
+      <a #privacyAction mat-menu-item href="https://yachiqo-upc.github.io/spotgo-landing/privacy-policy/" target="_blank" rel="noopener noreferrer"
+        (keydown.arrowup)="$event.preventDefault(); $event.stopPropagation(); termsAction.focus()"
+        (keydown.arrowdown)="$event.preventDefault(); $event.stopPropagation(); signOutAction.focus()">
+        <mat-icon aria-hidden="true">privacy_tip</mat-icon>
+        <span>{{ 'Privacy Policy' | t }}</span>
+      </a>
+      <button #signOutAction class="shell__sign-out" mat-menu-item type="button"
+        (keydown.arrowup)="$event.preventDefault(); $event.stopPropagation(); privacyAction.focus()"
         (keydown.arrowdown)="$event.preventDefault(); $event.stopPropagation(); languageToggle.focus()"
         (click)="signOut()">
         <mat-icon aria-hidden="true">logout</mat-icon>
