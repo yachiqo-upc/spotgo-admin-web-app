@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { Observable, map } from 'rxjs';
 
 import { environment } from '../../../environments/environment';
 import {
@@ -40,7 +40,24 @@ export class TenantsService {
    * sends the access invitation by email.
    */
   onboard(request: OnboardTenantRequest): Observable<OnboardTenantResult> {
-    return this.http.post<OnboardTenantResult>(`${this.base}/onboard`, request);
+    if (environment.useMockApi) {
+      return this.http.post<OnboardTenantResult>(`${this.base}/onboard`, request);
+    }
+    const { parkingAdmin, ...tenant } = request;
+    type OnboardResponse = {
+      tenant: TenantView;
+      parkingAdmin: { id: string; email: string };
+      profile: { id: string };
+    };
+    return this.http.post<OnboardResponse>(`${this.base}/onboard`, { tenant, parkingAdmin }).pipe(
+      map((result) => ({
+        tenant: result.tenant,
+        adminAccountId: result.parkingAdmin.id,
+        adminProfileId: result.profile.id,
+        invitationEmail: result.parkingAdmin.email,
+        invitationSent: true,
+      })),
+    );
   }
 
   /** `POST /tenants` — creates the Tenant without a Parking Admin. */

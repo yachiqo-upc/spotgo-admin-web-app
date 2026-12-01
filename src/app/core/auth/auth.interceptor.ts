@@ -2,6 +2,7 @@ import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { catchError, switchMap, throwError } from 'rxjs';
 
+import { environment } from '../../../environments/environment';
 import { AuthService } from './auth.service';
 
 /**
@@ -24,7 +25,8 @@ function isPublicAuthUrl(url: string): boolean {
 export const authInterceptor: HttpInterceptorFn = (request, next) => {
   const auth = inject(AuthService);
 
-  if (isPublicAuthUrl(request.url)) {
+  if (!request.url.startsWith(`${environment.apiBaseUrl}/`) ||
+      isPublicAuthUrl(request.url) || request.headers.has('Authorization')) {
     return next(request);
   }
 
@@ -43,6 +45,10 @@ export const authInterceptor: HttpInterceptorFn = (request, next) => {
         return throwError(() => error);
       }
 
+      const latest = auth.session();
+      if (latest?.accessToken && latest.accessToken !== session.accessToken) {
+        return next(withBearer(latest.accessToken));
+      }
       return auth.refresh().pipe(
         switchMap((refreshed) =>
           refreshed

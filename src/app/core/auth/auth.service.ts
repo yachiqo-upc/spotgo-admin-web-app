@@ -4,7 +4,8 @@ import { Observable, catchError, finalize, forkJoin, map, of, shareReplay, switc
 
 import { environment } from '../../../environments/environment';
 import {
-  AccountView,
+  AccountResponse,
+  toAccountView,
   AuthSession,
   RefreshRequest,
   RoleAssignmentView,
@@ -15,10 +16,13 @@ import {
   UserRole,
 } from './auth.models';
 
-const STORAGE_KEY = 'spotgo.admin.session';
+const STORAGE_KEY = environment.useMockApi ? 'spotgo.admin.mock.session' : 'spotgo.admin.session';
+const sessionKey = environment.apiBaseUrl === '/api/v1'
+  ? STORAGE_KEY
+  : `${STORAGE_KEY}:${environment.apiBaseUrl}`;
 
 /**
- * Authentication facade of the SuperAdmin console.
+ * Authentication facade of the SuperAdmin Console.
  *
  * Every call goes through `HttpClient` and therefore through the REST paths
  * documented for the backend. With `environment.useMockApi = true` the
@@ -134,7 +138,7 @@ export class AuthService {
   clearSession(): void {
     this.sessionState.set(null);
     try {
-      window.localStorage.removeItem(STORAGE_KEY);
+      window.localStorage.removeItem(sessionKey);
     } catch {
       /* storage unavailable: the in-memory session is still cleared */
     }
@@ -147,7 +151,7 @@ export class AuthService {
     const authHeader = { headers: { Authorization: `Bearer ${tokens.accessToken}` } };
 
     const profile$ = forkJoin({
-      account: this.http.get<AccountView>(`${environment.apiBaseUrl}/accounts/me`, authHeader),
+      account: this.http.get<AccountResponse>(`${environment.apiBaseUrl}/accounts/me`, authHeader),
       assignment: this.http
         .get<RoleAssignmentView>(`${environment.apiBaseUrl}/accounts/me/role`, authHeader)
         .pipe(catchError(() => of<RoleAssignmentView | null>(null))),
@@ -165,7 +169,7 @@ export class AuthService {
           refreshToken: tokens.refreshToken,
           refreshExpiresAt: tokens.refreshExpiresAt,
           role,
-          account,
+          account: toAccountView(account),
         };
         this.persist(session);
         return { ok: true, session };
@@ -177,7 +181,7 @@ export class AuthService {
   private persist(session: AuthSession): void {
     this.sessionState.set(session);
     try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(session));
+      window.localStorage.setItem(sessionKey, JSON.stringify(session));
     } catch {
       /* storage unavailable: the session stays in memory for this tab only */
     }
@@ -204,7 +208,7 @@ function classify(error: unknown): SignInError {
 /** Reads the persisted session, ignoring anything that is not well formed. */
 function readStoredSession(): AuthSession | null {
   try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
+    const raw = window.localStorage.getItem(sessionKey);
     if (!raw) {
       return null;
     }

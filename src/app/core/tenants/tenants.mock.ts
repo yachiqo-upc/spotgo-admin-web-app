@@ -143,6 +143,7 @@ function onboard(request: HttpRequest<unknown>): Observable<HttpEvent<unknown>> 
   const tenant: TenantView = {
     tenantId: newUuid(),
     name: draft.name.trim(),
+    ruc: draft.ruc,
     status: 'ACTIVE',
     address: draft.address.trim(),
     coordinates: draft.coordinates,
@@ -225,6 +226,7 @@ function updateTenant(request: HttpRequest<unknown>): Observable<HttpEvent<unkno
 
 function validateOnboard(body: Partial<OnboardTenantRequest>): string | null {
   if (!body.name?.trim()) return 'name is required.';
+  if (!/^[0-9]{11}$/.test(body.ruc ?? '')) return 'ruc must contain 11 digits.';
   if (!body.address?.trim()) return 'address is required.';
 
   const coords = body.coordinates;

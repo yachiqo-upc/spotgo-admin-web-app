@@ -1,3 +1,5 @@
+import { LanguageService } from '../../core/i18n/language.service';
+import { TranslatePipe } from '../../core/i18n/translate.pipe';
 import { DatePipe } from '@angular/common';
 import {
   ChangeDetectionStrategy,
@@ -18,6 +20,8 @@ import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatTableModule } from '@angular/material/table';
+
+import { PagedTableComponent } from '../../shared/table-pagination/paged-table.component';
 
 import { OutstandingBalanceView } from '../../core/billing/billing.models';
 import { BillingService } from '../../core/billing/billing.service';
@@ -42,6 +46,7 @@ interface Aging {
   selector: 'app-balance-list',
   standalone: true,
   imports: [
+    TranslatePipe,
     DatePipe,
     RouterLink,
     MatButtonModule,
@@ -49,6 +54,7 @@ interface Aging {
     MatIconModule,
     MatProgressSpinnerModule,
     MatTableModule,
+    PagedTableComponent,
     StatusChipComponent,
   ],
   templateUrl: './balance-list.component.html',
@@ -56,6 +62,7 @@ interface Aging {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class BalanceListComponent implements OnInit {
+  private readonly i18n = inject(LanguageService);
   private readonly billing = inject(BillingService);
   private readonly tenantsService = inject(TenantsService);
   private readonly destroyRef = inject(DestroyRef);
@@ -67,7 +74,7 @@ export class BalanceListComponent implements OnInit {
 
   readonly money = formatMoney;
 
-  readonly displayedColumns: readonly string[] = ['tenant', 'subscription', 'amount', 'dueAt', 'aging'];
+  readonly displayedColumns: readonly string[] = ['tenant', 'charge', 'amount', 'dueAt', 'aging'];
 
   /** Reference instant for the aging of this view, fixed per load. */
   private now = Date.now();
@@ -81,14 +88,13 @@ export class BalanceListComponent implements OnInit {
     [...this.balances()].sort((a, b) => a.dueAt.localeCompare(b.dueAt)),
   );
 
-  /** Headline figures. Amounts are summed in the currency of the first balance. */
+  /** Totals across open driver charges in PEN. */
   readonly summary = computed(() => {
     const all = this.balances();
     return {
       total: all.reduce((sum, balance) => sum + balance.amount, 0),
-      currency: all[0]?.currency ?? 'PEN',
       tenantCount: new Set(all.map((balance) => balance.tenantId)).size,
-      overdueCount: all.filter((balance) => this.daysPastDue(balance) > 0).length,
+      overdueCount: all.filter((balance) => this.now > Date.parse(balance.dueAt)).length,
     };
   });
 
@@ -103,19 +109,18 @@ export class BalanceListComponent implements OnInit {
   }
 
   tenantName(balance: OutstandingBalanceView): string {
-    return this.tenantNames().get(balance.tenantId) ?? 'Unknown tenant';
+    return this.tenantNames().get(balance.tenantId) ?? this.i18n.translate('Unknown tenant');
   }
 
   aging(balance: OutstandingBalanceView): Aging {
     const days = this.daysPastDue(balance);
     if (days > 0) {
-      return { label: days === 1 ? 'Overdue 1 day' : `Overdue ${days} days`, tone: 'danger' };
+      return { label: days === 1 ? this.i18n.translate('Overdue 1 day') : this.i18n.translate('Overdue {days} days', { days }), tone: 'danger' };
     }
-    if (days === 0) {
-      // The due date is today: it has arrived but less than a full day has passed.
-      return { label: 'Due today', tone: 'warning' };
+    if (this.now > Date.parse(balance.dueAt)) {
+      return { label: this.i18n.translate('Overdue less than 1 day'), tone: 'danger' };
     }
-    return { label: 'Not due yet', tone: 'neutral' };
+    return { label: this.i18n.translate('Not due yet'), tone: 'neutral' };
   }
 
   /**

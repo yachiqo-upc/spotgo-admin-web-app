@@ -1,9 +1,10 @@
 import { ApplicationConfig, provideZoneChangeDetection } from '@angular/core';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
-import { provideRouter, withInMemoryScrolling } from '@angular/router';
+import { provideRouter, TitleStrategy, withInMemoryScrolling } from '@angular/router';
 
 import { routes } from './app.routes';
+import { LocalizedTitleStrategy } from './core/i18n/localized-title.strategy';
 import { mockApiInterceptor } from './core/api/mock-api.interceptor';
 import { authInterceptor } from './core/auth/auth.interceptor';
 import { registerAccountMocks } from './core/accounts/accounts.mock';
@@ -30,5 +31,6 @@ export const appConfig: ApplicationConfig = {
     // before `mockApiInterceptor` answers the request from the seeded data.
     provideHttpClient(withInterceptors([authInterceptor, mockApiInterceptor])),
     provideAnimationsAsync(),
+    { provide: TitleStrategy, useClass: LocalizedTitleStrategy },
   ],
 };

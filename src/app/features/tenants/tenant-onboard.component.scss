@@ -2,10 +2,6 @@
   display: block;
 }
 
-.onboard {
-  max-width: 880px;
-}
-
 .onboard__stepper {
   // Stepper headers scroll horizontally instead of overflowing the card.
   overflow-x: auto;
@@ -14,9 +10,12 @@
 .onboard__form {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 10px;
   padding-top: 16px;
-  max-width: 640px;
+
+  mat-error {
+    padding-block: 4px;
+  }
 }
 
 .onboard__step-title {
@@ -59,6 +58,7 @@
 .onboard__actions {
   display: flex;
   justify-content: flex-end;
+  flex-wrap: wrap;
   gap: 8px;
   margin-top: 16px;
 }
@@ -66,7 +66,7 @@
 .onboard__summary {
   margin: 0 0 16px;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
   gap: 16px;
 
   dt {
@@ -97,7 +97,7 @@
   gap: 12px;
   padding: 16px;
   border: 1px solid var(--mat-sys-outline-variant);
-  border-radius: 8px;
+  border-radius: var(--spotgo-control-radius);
   background: var(--mat-sys-surface-container-low);
   font-size: 0.938rem;
   line-height: 1.5;
@@ -112,22 +112,7 @@
   }
 }
 
-.onboard__alert {
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
-  margin: 0;
-  padding: 12px;
-  border-radius: 8px;
-  background: var(--mat-sys-error-container);
-  color: var(--mat-sys-on-error-container);
-  font-size: 0.875rem;
-  line-height: 1.4;
-
-  mat-icon {
-    flex-shrink: 0;
-    font-size: 20px;
-    width: 20px;
-    height: 20px;
-  }
+textarea[formControlName="coexistenceRules"] {
+  block-size: 4lh;
+  min-block-size: 4lh;
 }

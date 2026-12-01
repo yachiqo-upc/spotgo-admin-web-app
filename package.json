@@ -2,7 +2,7 @@
   "name": "spotgo-admin-web-app",
   "version": "0.1.0",
   "private": true,
-  "description": "SpotGo Administration Web App - SuperAdmin console built with Angular, TypeScript and Angular Material.",
+  "description": "SpotGo Administration Web App - SuperAdmin Console built with Angular, TypeScript and Angular Material.",
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -22,6 +22,7 @@
     "ng": "ng",
     "start": "ng serve",
     "build": "ng build",
+    "build:render": "node scripts/build-render.mjs",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
     "test:ci": "ng test --watch=false --browsers=ChromeHeadless",

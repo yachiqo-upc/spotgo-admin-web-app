@@ -2,12 +2,10 @@
   display: block;
 }
 
-.accounts__header {
+.accounts__actions {
   display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 16px;
   flex-wrap: wrap;
+  gap: 8px;
 }
 
 .accounts__filters {
@@ -23,10 +21,6 @@
 
 .accounts__select {
   flex: 0 1 200px;
-}
-
-.accounts__table-wrap {
-  overflow-x: auto;
 }
 
 .accounts__table {
@@ -52,32 +46,6 @@
   font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
 }
 
-.accounts__count {
-  margin: 12px 0 0;
-  font-size: 0.8125rem;
-  color: var(--mat-sys-on-surface-variant);
-}
-
-.accounts__state {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 12px;
-  padding: 40px 16px;
-  text-align: center;
-  color: var(--mat-sys-on-surface-variant);
-
-  mat-icon {
-    font-size: 32px;
-    width: 32px;
-    height: 32px;
-  }
-
-  p {
-    margin: 0;
-  }
-}
-
-.accounts__state--error {
-  color: var(--mat-sys-error);
+.mat-column-email {
+  min-width: 180px;
 }

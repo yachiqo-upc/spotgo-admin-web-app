@@ -1,0 +1,45 @@
+<h2 mat-dialog-title>{{ 'Edit {plan}' | t: { plan: (data.title | t) } }}</h2>
+<mat-dialog-content>
+  @if (driverPlan) {
+    <form id="plan-price-form" [formGroup]="driverPricesForm" (ngSubmit)="save()" novalidate>
+      <mat-form-field appearance="outline">
+        <mat-label>{{ 'Price per billing period (S/.)' | t }}</mat-label>
+        <input #driverPriceInput matInput type="number" class="spotgo-number-input"
+          min="0.01" max="9999999999.99" step="0.01" formControlName="price" [readOnly]="saving()" />
+        <app-number-step-controls matSuffix [target]="driverPriceInput" label="Price per billing period (S/.)" />
+        <mat-error>{{ 'Enter a positive amount with up to two decimal places.' | t }}</mat-error>
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>{{ 'Parking discount (%)' | t }}</mat-label>
+        <input #driverDiscountInput matInput type="number" class="spotgo-number-input"
+          min="0" max="100" step="1" formControlName="discountPercent" [readOnly]="saving()" />
+        <app-number-step-controls matSuffix [target]="driverDiscountInput" label="Parking discount (%)" />
+        <mat-error>{{ 'Enter a whole percentage between 0 and 100.' | t }}</mat-error>
+      </mat-form-field>
+    </form>
+  } @else {
+    <form id="plan-price-form" [formGroup]="pricesForm" (ngSubmit)="save()" novalidate>
+      <mat-form-field appearance="outline">
+        <mat-label>{{ 'App usage / month (S/.)' | t }}</mat-label>
+        <input #appPriceInput matInput type="number" class="spotgo-number-input" min="0.01" step="0.01" formControlName="appUsagePrice" [readOnly]="saving()" />
+        <app-number-step-controls matSuffix [target]="appPriceInput" label="App usage / month (S/.)" />
+        <mat-error>{{ 'Enter a positive amount with up to two decimal places.' | t }}</mat-error>
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>{{ 'Per spot / month (S/.)' | t }}</mat-label>
+        <input #spotPriceInput matInput type="number" class="spotgo-number-input" min="0" step="0.01" formControlName="pricePerSpot" [readOnly]="saving()" />
+        <app-number-step-controls matSuffix [target]="spotPriceInput" label="Per spot / month (S/.)" />
+        <mat-error>{{ 'Enter zero or a positive amount with up to two decimal places.' | t }}</mat-error>
+      </mat-form-field>
+    </form>
+  }
+  @if (error(); as message) {
+    <p class="inline-notice inline-notice--error" role="alert">{{ message | t }}</p>
+  }
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button mat-button type="button" (click)="cancel()" [disabled]="saving()">{{ 'Cancel' | t }}</button>
+  <button mat-flat-button color="primary" type="submit" form="plan-price-form" [disabled]="saving() || form.pristine">
+    {{ (saving() ? 'Saving changes' : 'Save prices') | t }}
+  </button>
+</mat-dialog-actions>

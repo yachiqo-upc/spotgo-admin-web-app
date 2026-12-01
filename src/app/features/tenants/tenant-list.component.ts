@@ -1,8 +1,10 @@
+import { TranslatePipe } from '../../core/i18n/translate.pipe';
 import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
+import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
@@ -10,10 +12,15 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSelectModule } from '@angular/material/select';
 import { MatTableModule } from '@angular/material/table';
 
+import { PagedTableComponent } from '../../shared/table-pagination/paged-table.component';
+
+import { StatusChipComponent } from '../../shared/status-chip/status-chip.component';
 import { TenantStatus, TenantView } from '../../core/tenants/tenant.models';
 import { TenantsService } from '../../core/tenants/tenants.service';
 
 type StatusFilter = 'ALL' | TenantStatus;
+
+import { TenantOnboardComponent } from './tenant-onboard.component';
 
 /**
  * Tenants list (US14 console side): every B2B client with its Parking
@@ -23,21 +30,26 @@ type StatusFilter = 'ALL' | TenantStatus;
   selector: 'app-tenant-list',
   standalone: true,
   imports: [
+    TranslatePipe,
+    StatusChipComponent,
     RouterLink,
     MatButtonModule,
     MatCardModule,
+    MatDialogModule,
     MatFormFieldModule,
     MatIconModule,
     MatInputModule,
     MatProgressSpinnerModule,
     MatSelectModule,
     MatTableModule,
+    PagedTableComponent,
   ],
   templateUrl: './tenant-list.component.html',
   styleUrl: './tenant-list.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TenantListComponent implements OnInit {
+  private readonly dialog = inject(MatDialog);
   private readonly tenantsService = inject(TenantsService);
 
   readonly tenants = signal<TenantView[]>([]);
@@ -74,6 +86,13 @@ export class TenantListComponent implements OnInit {
       );
     });
   });
+
+  openClientRegistration(): void {
+    this.dialog.open(TenantOnboardComponent, {
+      width: '800px',
+      maxWidth: 'calc(100vw - 32px)',
+    });
+  }
 
   ngOnInit(): void {
     this.tenantsService.list().subscribe({

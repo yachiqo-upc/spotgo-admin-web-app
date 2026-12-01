@@ -1,36 +1,45 @@
+import { TranslatePipe } from '../../core/i18n/translate.pipe';
 import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
   OnInit,
+  computed,
   inject,
   signal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { forkJoin, of } from 'rxjs';
+import { Subscription, forkJoin, of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
+import { MatDialog } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
+import { NumberStepControlsComponent } from '../../shared/number-step-controls.component';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSelectModule } from '@angular/material/select';
 import { MatTableModule } from '@angular/material/table';
+import { PagedTableComponent } from '../../shared/table-pagination/paged-table.component';
 
-import { PlanQuote, SubscriptionPlan } from '../../core/billing/billing.models';
+
+import {
+  DriverSubscriptionPlan,
+  PlanQuote,
+  SubscriptionPlan,
+  TENANT_MONTHLY_PLAN_CODE,
+} from '../../core/billing/billing.models';
 import { BillingService } from '../../core/billing/billing.service';
 import { TenantView } from '../../core/tenants/tenant.models';
 import { TenantsService } from '../../core/tenants/tenants.service';
 import {
   billingErrorMessage,
   formatMoney,
-  monthsLabel,
-  planLabel,
-  planMonthly,
 } from './billing-format';
+import { EditablePlan, PlanPriceDialogComponent, PlanPriceDialogData } from './plan-price-dialog.component';
 
 /** Facility of the Tenant picked in the quote form, read from zones and spots. */
 interface FacilitySummary {
@@ -39,26 +48,29 @@ interface FacilitySummary {
 }
 
 /**
- * Plan catalog and quote calculator (US22).
+ * Subscription plan prices and tenant quote calculator (US22).
  *
- * The Tenant pays S/ 30 per month for the app plus S/ 1 per month for every
+ * The Tenant pays a monthly base fee for the app plus a monthly fee for every
  * registered Parking Spot. The quote is always computed by the backend
- * (`GET /subscriptions/plans/{code}/quote`); picking a Tenant only prefills the
+ * (`GET /subscriptions/plans/{code}/estimate`); picking a Tenant only prefills the
  * spot count from its registered spots, which can be overridden by hand.
  */
 @Component({
   selector: 'app-plans-quote',
   standalone: true,
   imports: [
+    TranslatePipe,
     ReactiveFormsModule,
     MatButtonModule,
     MatCardModule,
     MatFormFieldModule,
     MatIconModule,
     MatInputModule,
+    NumberStepControlsComponent,
     MatProgressSpinnerModule,
     MatSelectModule,
     MatTableModule,
+    PagedTableComponent,
   ],
   templateUrl: './plans-quote.component.html',
   styleUrls: ['./billing-common.scss', './plans-quote.component.scss'],
@@ -68,9 +80,17 @@ export class PlansQuoteComponent implements OnInit {
   private readonly billing = inject(BillingService);
   private readonly tenantsService = inject(TenantsService);
   private readonly fb = inject(FormBuilder);
+  private readonly dialog = inject(MatDialog);
   private readonly destroyRef = inject(DestroyRef);
 
-  readonly plans = signal<SubscriptionPlan[]>([]);
+  readonly plan = signal<SubscriptionPlan | null>(null);
+  readonly driverPlans = signal<DriverSubscriptionPlan[]>([]);
+  readonly planRows = computed(() => {
+    const tenant = this.plan();
+    return tenant ? [tenant, ...this.driverPlans()] : this.driverPlans();
+  });
+  readonly planColumns = ['plan', 'period', 'price', 'discount', 'edit'];
+  readonly pricesSaved = signal(false);
   readonly tenants = signal<TenantView[]>([]);
   readonly loading = signal(true);
   readonly error = signal<string | null>(null);
@@ -83,14 +103,9 @@ export class PlansQuoteComponent implements OnInit {
   readonly quoting = signal(false);
   readonly quoteError = signal<string | null>(null);
 
-  readonly planLabel = planLabel;
-  readonly monthsLabel = monthsLabel;
   readonly money = formatMoney;
 
-  readonly displayedColumns: readonly string[] = ['plan', 'period', 'app', 'spot', 'example'];
-
   readonly form = this.fb.nonNullable.group({
-    planCode: ['', Validators.required],
     tenantId: [''],
     parkingSpotCount: [
       0,
@@ -98,8 +113,8 @@ export class PlansQuoteComponent implements OnInit {
     ],
   });
 
-  /** Spot count used for the "example" column of the catalog table. */
-  readonly sampleSpots = 10;
+  private facilityRequest?: Subscription;
+  private quoteRequest?: Subscription;
 
   ngOnInit(): void {
     this.load();
@@ -111,14 +126,33 @@ export class PlansQuoteComponent implements OnInit {
     this.load();
   }
 
-  /** Monthly price of a catalog plan for `sampleSpots` Parking Spots. */
-  exampleMonthly(plan: SubscriptionPlan): number {
-    return planMonthly(plan, this.sampleSpots);
+  planName(code: string): string {
+    if (code === TENANT_MONTHLY_PLAN_CODE) return 'Monthly tenant plan';
+    return code === 'DRIVER_MONTHLY' ? 'Monthly driver plan' : 'Annual driver plan';
+  }
+
+  editPlan(plan: EditablePlan): void {
+    this.pricesSaved.set(false);
+    this.dialog.open<PlanPriceDialogComponent, PlanPriceDialogData, EditablePlan>(PlanPriceDialogComponent, {
+      data: { plan, title: this.planName(plan.code) },
+      width: '540px',
+    }).afterClosed().pipe(takeUntilDestroyed(this.destroyRef)).subscribe((updated) => {
+      if (!updated) return;
+      if ('discount_percent' in updated) {
+        this.driverPlans.update((plans) => plans.map((item) => item.code === updated.code ? updated : item));
+      } else {
+        this.plan.set(updated);
+        this.onInputChange();
+      }
+      this.pricesSaved.set(true);
+    });
   }
 
   /** Prefills the spot count from the Tenant's registered Parking Spots. */
   onTenantChange(tenantId: string): void {
-    this.quote.set(null);
+    this.onInputChange();
+    this.facilityRequest?.unsubscribe();
+    this.facilityLoading.set(false);
     this.facility.set(null);
     this.facilityError.set(null);
 
@@ -127,16 +161,13 @@ export class PlansQuoteComponent implements OnInit {
     }
 
     this.facilityLoading.set(true);
-    forkJoin({
-      spots: this.billing.listParkingSpots(tenantId),
-      // Zones only describe the facility: a failure must not block the quote.
-      zones: this.billing.listParkingZones(tenantId).pipe(catchError(() => of(null))),
-    })
+    this.facilityRequest = this.billing.getFacilityCounts(tenantId)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: ({ spots, zones }) => {
-          this.facility.set({ zones: zones?.length ?? 0, spots: spots.length });
-          this.form.controls.parkingSpotCount.setValue(spots.length);
+        next: (facility) => {
+          this.facility.set(facility);
+          this.onInputChange();
+          this.form.controls.parkingSpotCount.setValue(facility.spots);
           this.facilityLoading.set(false);
         },
         error: () => {
@@ -150,6 +181,8 @@ export class PlansQuoteComponent implements OnInit {
 
   /** Any edit invalidates the quote that is on screen. */
   onInputChange(): void {
+    this.quoteRequest?.unsubscribe();
+    this.quoting.set(false);
     this.quote.set(null);
     this.quoteError.set(null);
   }
@@ -160,13 +193,16 @@ export class PlansQuoteComponent implements OnInit {
       return;
     }
 
-    const { planCode, parkingSpotCount } = this.form.getRawValue();
+    const plan = this.plan();
+    if (!plan) return;
+    const { parkingSpotCount } = this.form.getRawValue();
     this.quoting.set(true);
     this.quoteError.set(null);
     this.quote.set(null);
 
-    this.billing
-      .quote(planCode, parkingSpotCount)
+    this.quoteRequest?.unsubscribe();
+    this.quoteRequest = this.billing
+      .quote(plan.code, parkingSpotCount)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (quote) => {
@@ -189,12 +225,13 @@ export class PlansQuoteComponent implements OnInit {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: ({ plans, tenants }) => {
-          this.plans.set(plans);
+          this.plan.set(plans.find((plan): plan is SubscriptionPlan => plan.code === TENANT_MONTHLY_PLAN_CODE) ?? null);
+          this.driverPlans.set(plans.filter((plan): plan is DriverSubscriptionPlan => 'discount_percent' in plan));
           this.tenants.set(tenants);
           this.loading.set(false);
         },
         error: () => {
-          this.error.set('The plan catalog could not be loaded. Please try again.');
+          this.error.set('The subscription plans could not be loaded. Please try again.');
           this.loading.set(false);
         },
       });

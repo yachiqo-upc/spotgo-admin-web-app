@@ -1,3 +1,6 @@
+import { LanguageService } from '../../core/i18n/language.service';
+import { TranslatePipe } from '../../core/i18n/translate.pipe';
+import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 
@@ -8,6 +11,9 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 
+import { TenantEditComponent } from './tenant-edit.component';
+import { AccountProvisionComponent } from '../accounts/account-provision.component';
+import { StatusChipComponent } from '../../shared/status-chip/status-chip.component';
 import { TenantStatus, TenantView } from '../../core/tenants/tenant.models';
 import { TenantsService } from '../../core/tenants/tenants.service';
 import {
@@ -23,6 +29,9 @@ import {
   selector: 'app-tenant-detail',
   standalone: true,
   imports: [
+    TranslatePipe,
+    StatusChipComponent,
+    DatePipe,
     RouterLink,
     MatButtonModule,
     MatCardModule,
@@ -36,6 +45,7 @@ import {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TenantDetailComponent implements OnInit {
+  private readonly i18n = inject(LanguageService);
   private readonly route = inject(ActivatedRoute);
   private readonly tenantsService = inject(TenantsService);
   private readonly dialog = inject(MatDialog);
@@ -82,6 +92,30 @@ export class TenantDetailComponent implements OnInit {
   }
 
   /** Asks for confirmation and then suspends or activates the Tenant. */
+  openParkingAdminProvision(tenantId: string): void {
+    this.dialog.open(AccountProvisionComponent, {
+      autoFocus: 'dialog',
+      data: { tenantId },
+      width: '640px',
+      maxWidth: 'calc(100vw - 32px)',
+    });
+  }
+
+  openEdit(current: TenantView): void {
+    this.dialog
+      .open<TenantEditComponent, TenantView, TenantView>(TenantEditComponent, {
+        data: current,
+        width: '800px',
+        maxWidth: 'calc(100vw - 32px)',
+      })
+      .afterClosed()
+      .subscribe((updated) => {
+        if (!updated) return;
+        this.tenant.set({ ...updated, ruc: updated.ruc ?? current.ruc });
+        this.snackBar.open(this.i18n.translate('{name} was updated.', { name: updated.name }), this.i18n.translate('Dismiss'), { duration: 4000, panelClass: 'spotgo-toast--success' });
+      });
+  }
+
   toggleStatus(): void {
     const current = this.tenant();
     if (!current || this.changingStatus()) {
@@ -96,8 +130,8 @@ export class TenantDetailComponent implements OnInit {
         data: {
           title: suspending ? 'Suspend this tenant?' : 'Activate this tenant?',
           message: suspending
-            ? `${current.name} will be marked as SUSPENDED. You can activate it again at any time.`
-            : `${current.name} will be marked as ACTIVE again.`,
+            ? this.i18n.translate('{name} will be suspended. You can activate it again at any time.', { name: current.name })
+            : this.i18n.translate('{name} will be active again.', { name: current.name }),
           confirmLabel: suspending ? 'Suspend' : 'Activate',
         },
         autoFocus: false,
@@ -114,18 +148,19 @@ export class TenantDetailComponent implements OnInit {
     this.changingStatus.set(true);
     this.tenantsService.changeStatus(current, status).subscribe({
       next: (updated) => {
-        this.tenant.set(updated);
+        this.tenant.set({ ...updated, ruc: updated.ruc ?? current.ruc });
         this.changingStatus.set(false);
         this.snackBar.open(
-          `${updated.name} is now ${updated.status}.`,
-          'Dismiss',
-          { duration: 4000 },
+          this.i18n.translate('{name} is now {status}.', { name: updated.name, status: this.i18n.translate(updated.status) }),
+          this.i18n.translate('Dismiss'),
+          { duration: 4000, panelClass: 'spotgo-toast--success' },
         );
       },
       error: () => {
         this.changingStatus.set(false);
-        this.snackBar.open('The status could not be changed. Please try again.', 'Dismiss', {
+        this.snackBar.open(this.i18n.translate('The status could not be changed. Please try again.'), this.i18n.translate('Dismiss'), {
           duration: 6000,
+          panelClass: 'spotgo-toast--error',
         });
       },
     });

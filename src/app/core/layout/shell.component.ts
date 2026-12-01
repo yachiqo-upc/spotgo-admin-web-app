@@ -1,3 +1,4 @@
+import { TranslatePipe } from '../i18n/translate.pipe';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -14,11 +15,11 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatListModule } from '@angular/material/list';
 import { MatMenuModule } from '@angular/material/menu';
-import { MatSidenavModule } from '@angular/material/sidenav';
 import { MatToolbarModule } from '@angular/material/toolbar';
 
 import { environment } from '../../../environments/environment';
 import { AuthService } from '../auth/auth.service';
+import { LanguageService } from '../i18n/language.service';
 
 /** Entry of the primary navigation. */
 export interface NavItem {
@@ -41,6 +42,7 @@ export interface NavItem {
   selector: 'app-shell',
   standalone: true,
   imports: [
+    TranslatePipe,
     RouterOutlet,
     RouterLink,
     RouterLinkActive,
@@ -48,7 +50,6 @@ export interface NavItem {
     MatIconModule,
     MatListModule,
     MatMenuModule,
-    MatSidenavModule,
     MatToolbarModule,
   ],
   templateUrl: './shell.component.html',
@@ -56,6 +57,7 @@ export interface NavItem {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ShellComponent {
+  readonly language = inject(LanguageService);
   private readonly breakpointObserver = inject(BreakpointObserver);
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
@@ -68,12 +70,7 @@ export class ShellComponent {
     { initialValue: false },
   );
 
-  readonly sidenavMode = computed(() => (this.compact() ? 'over' : 'side'));
-
-  // The sidenav is always visible on wide screens and hidden by default on
-  // compact ones, where it overlays the content instead of pushing it. Both
-  // states keep their own toggle so switching breakpoints never loses the
-  // user's choice for the current layout.
+  // Desktop starts expanded. Compact layouts keep an icon rail when closed.
   private readonly wideOpen = signal(true);
   private readonly compactOpen = signal(false);
   readonly sidenavOpen = computed(() => (this.compact() ? this.compactOpen() : this.wideOpen()));
@@ -91,7 +88,6 @@ export class ShellComponent {
 
   /** Signed-in identity shown in the toolbar menu. */
   readonly email = this.auth.email;
-  readonly role = this.auth.role;
   /** First letter of the email, used as the avatar glyph. */
   readonly initial = computed(() => (this.email()?.charAt(0) ?? '?').toUpperCase());
 
@@ -99,8 +95,8 @@ export class ShellComponent {
     (this.compact() ? this.compactOpen : this.wideOpen).update((open) => !open);
   }
 
-  onSidenavOpenedChange(opened: boolean): void {
-    (this.compact() ? this.compactOpen : this.wideOpen).set(opened);
+  closeCompactNavigation(): void {
+    if (this.compact()) this.compactOpen.set(false);
   }
 
   /**

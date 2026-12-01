@@ -1,7 +1,8 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { Observable, catchError, forkJoin, map, of, switchMap } from 'rxjs';
+import { Observable, EMPTY, catchError, expand, forkJoin, map, of, reduce, switchMap } from 'rxjs';
 
+import { AccountResponse, toAccountView } from '../auth/auth.models';
 import { environment } from '../../../environments/environment';
 import {
   AccountRow,
@@ -33,12 +34,26 @@ export class AccountsService {
 
   /** `GET /accounts` — every account visible to the SuperAdmin. */
   list(): Observable<AccountView[]> {
-    return this.http.get<AccountView[]>(this.accountsBase);
+    const loadPage = (page: number) =>
+      this.http.get<Page<AccountResponse> | AccountResponse[]>(this.accountsBase, {
+        params: { page, size: 100 },
+      });
+    return loadPage(0).pipe(
+      expand((page) =>
+        !Array.isArray(page) && page.number + 1 < page.totalPages
+          ? loadPage(page.number + 1)
+          : EMPTY,
+      ),
+      reduce((accounts, page) => {
+        accounts.push(...(Array.isArray(page) ? page : page.content).map(toAccountView));
+        return accounts;
+      }, [] as AccountView[]),
+    );
   }
 
   /** `GET /accounts/{accountId}` — a single account. */
   get(accountId: string): Observable<AccountView> {
-    return this.http.get<AccountView>(`${this.accountsBase}/${accountId}`);
+    return this.http.get<AccountResponse>(`${this.accountsBase}/${accountId}`).pipe(map(toAccountView));
   }
 
   /** `GET /accounts/{accountId}/role` — the account's single role assignment. */
@@ -76,7 +91,7 @@ export class AccountsService {
    */
   changeStatus(accountId: string, status: AccountStatus): Observable<AccountView> {
     const body: ChangeAccountStatusRequest = { status };
-    return this.http.patch<AccountView>(`${this.accountsBase}/${accountId}/status`, body);
+    return this.http.patch<AccountResponse>(`${this.accountsBase}/${accountId}/status`, body).pipe(map(toAccountView));
   }
 
   /** `PUT /accounts/{accountId}/role` — assigns the role (and Tenant) of an account. */
@@ -92,15 +107,53 @@ export class AccountsService {
   provisionParkingAdmin(
     request: ProvisionParkingAdminRequest,
   ): Observable<ProvisionParkingAdminResult> {
-    return this.http.post<ProvisionParkingAdminResult>(`${this.accountsBase}/parking-admin`, request);
+    type ProvisionResponse = {
+      account: AccountResponse;
+      roleAssignment: RoleAssignmentView;
+      profile: { id: string };
+    };
+    return this.http
+      .post<ProvisionParkingAdminResult | ProvisionResponse>(`${this.accountsBase}/parking-admin`, request)
+      .pipe(map((result) => {
+        if (!('account' in result)) return result;
+        const account = toAccountView(result.account);
+        return {
+          accountId: account.accountId,
+          email: account.email,
+          status: account.status,
+          profileId: result.profile.id,
+          tenantId: result.roleAssignment.tenantId ?? request.tenantId,
+          roleType: 'PARKING_ADMIN',
+          invitationSent: true,
+        };
+      }));
   }
 
-  /** `GET /audit-entries?page&size[&accountId]` — paginated audit trail. */
+  inviteSuperAdmin(email: string): Observable<AccountView> {
+    return this.http.post<AccountResponse>(`${this.accountsBase}/super-admin`, { email })
+      .pipe(map(toAccountView));
+  }
+
+  listAuditActions(): Observable<string[]> {
+    return this.http.get<string[]>(`${this.auditBase}/actions`);
+  }
+
+  /** Paginated audit trail with optional filters. */
   listAudit(query: AuditQuery): Observable<Page<AuditEntryView>> {
     let params = new HttpParams().set('page', query.page).set('size', query.size);
     if (query.accountId) {
       params = params.set('accountId', query.accountId);
     }
-    return this.http.get<Page<AuditEntryView>>(this.auditBase, { params });
+    if (query.action) params = params.set('action', query.action);
+    if (query.result) params = params.set('result', query.result);
+    type AuditResponse = AuditEntryView | (Omit<AuditEntryView, 'auditId'> & { id: string });
+    return this.http.get<Page<AuditResponse>>(this.auditBase, { params }).pipe(
+      map((page) => ({
+        ...page,
+        content: page.content.map((entry) =>
+          'auditId' in entry ? entry : { ...entry, auditId: entry.id },
+        ),
+      })),
+    );
   }
 }

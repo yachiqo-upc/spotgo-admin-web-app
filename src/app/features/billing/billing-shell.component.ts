@@ -1,12 +1,14 @@
+import { TranslatePipe } from '../../core/i18n/translate.pipe';
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 
-import { MatTabsModule } from '@angular/material/tabs';
+import { MatIconModule } from '@angular/material/icon';
 
 /** Section tab of the billing area. */
 interface BillingTab {
   readonly label: string;
   readonly link: string;
+  readonly icon: string;
 }
 
 /**
@@ -16,16 +18,16 @@ interface BillingTab {
 @Component({
   selector: 'app-billing-shell',
   standalone: true,
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, MatTabsModule],
+  imports: [TranslatePipe, RouterOutlet, RouterLink, RouterLinkActive, MatIconModule],
   templateUrl: './billing-shell.component.html',
   styleUrl: './billing-shell.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class BillingShellComponent {
   readonly tabs: readonly BillingTab[] = [
-    { label: 'Subscriptions', link: '/billing/subscriptions' },
-    { label: 'Plans & quote', link: '/billing/plans' },
-    { label: 'Documents', link: '/billing/documents' },
-    { label: 'Outstanding balances', link: '/billing/balances' },
+    { label: 'Subscriptions', link: '/billing/subscriptions', icon: 'autorenew' },
+    { label: 'Plans & quote', link: '/billing/plans', icon: 'calculate' },
+    { label: 'Documents', link: '/billing/documents', icon: 'receipt_long' },
+    { label: 'Outstanding balances', link: '/billing/balances', icon: 'account_balance_wallet' },
   ];
 }

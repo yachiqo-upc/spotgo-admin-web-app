@@ -1,49 +1,54 @@
 <div class="signin">
   <div class="signin__inner">
     <header class="signin__brand">
-      <img class="signin__logo" src="assets/spotgo-logo.png" alt="" />
-      <span class="signin__wordmark">SpotGo <strong>Administration</strong></span>
+      <img class="signin__logo" src="assets/spotgo-mark.png" alt="" />
+      <span class="signin__wordmark">SpotGo <strong>{{ 'Administration' | t }}</strong></span>
     </header>
 
     <mat-card class="signin__card">
       <mat-card-header>
-        <mat-card-title>Sign in</mat-card-title>
-        <mat-card-subtitle>SuperAdmin console</mat-card-subtitle>
+        <mat-card-title><h1 class="signin__title">{{ 'Sign in' | t }}</h1></mat-card-title>
+        <mat-card-subtitle>{{ 'SuperAdmin Console' | t }}</mat-card-subtitle>
       </mat-card-header>
 
       <mat-card-content>
-        <p class="signin__hint">
-          Accounts are provisioned internally. There is no public registration.
-        </p>
-
         <form class="signin__form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
-          <mat-form-field appearance="outline">
-            <mat-label>Email</mat-label>
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>{{ 'Email' | t }}</mat-label>
             <input
               matInput
               type="email"
               formControlName="email"
               autocomplete="username"
-              placeholder="superadmin@spotgo.pe"
             />
-            <mat-error>{{ fieldError('email') }}</mat-error>
+            <mat-error>{{ (fieldError('email')) | t }}</mat-error>
           </mat-form-field>
 
-          <mat-form-field appearance="outline">
-            <mat-label>Password</mat-label>
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>{{ 'Password' | t }}</mat-label>
             <input
               matInput
-              type="password"
+              [type]="showPassword() ? 'text' : 'password'"
               formControlName="password"
               autocomplete="current-password"
             />
-            <mat-error>{{ fieldError('password') }}</mat-error>
+            <button
+              mat-icon-button
+              matIconSuffix
+              class="signin__password-toggle"
+              type="button"
+              [attr.aria-label]="(showPassword() ? 'Hide password' : 'Show password') | t"
+              (click)="togglePasswordVisibility()"
+            >
+              <mat-icon aria-hidden="true">{{ showPassword() ? 'visibility_off' : 'visibility' }}</mat-icon>
+            </button>
+            <mat-error>{{ (fieldError('password')) | t }}</mat-error>
           </mat-form-field>
 
           @if (error(); as currentError) {
-            <p class="signin__alert" role="alert">
+            <p class="inline-notice inline-notice--error" role="alert">
               <mat-icon aria-hidden="true">error_outline</mat-icon>
-              <span>{{ messageFor(currentError) }}</span>
+              <span>{{ messageFor(currentError) | t }}</span>
             </p>
           }
 
@@ -53,20 +58,28 @@
             color="primary"
             type="submit"
             [disabled]="submitting()"
+            [attr.aria-busy]="submitting()"
           >
             @if (submitting()) {
-              <mat-spinner diameter="18" />
-              <span>Signing in…</span>
+              <span class="signin__submit-progress">
+                <mat-spinner diameter="16" aria-hidden="true" />
+                <span>{{ 'Signing in…' | t }}</span>
+              </span>
             } @else {
-              <span>Sign in</span>
+              <span>{{ 'Sign in' | t }}</span>
             }
           </button>
         </form>
+        @if (!showDemoAccounts) {
+          <div class="signin__recovery">
+            <a mat-button routerLink="/set-password">{{ 'Use a setup or password reset code' | t }}</a>
+          </div>
+        }
       </mat-card-content>
     </mat-card>
 
     @if (showDemoAccounts) {
-      <aside class="signin__demo" aria-label="Seeded accounts">
+      <aside class="signin__demo" [attr.aria-label]="'Seeded accounts' | t">
         <h2 class="signin__demo-title">Seeded accounts · mock API</h2>
         <ul class="signin__demo-list">
           @for (entry of demoAccounts; track entry.account.email) {
@@ -79,7 +92,7 @@
           }
         </ul>
         <p class="signin__demo-note">
-          Any other role is rejected on purpose: this console is SuperAdmin only.
+          {{ 'Any other role is rejected on purpose: this console is SuperAdmin only.' | t }}
         </p>
       </aside>
     }

@@ -1,3 +1,4 @@
+import { TranslatePipe } from '../../core/i18n/translate.pipe';
 import { DatePipe } from '@angular/common';
 import {
   ChangeDetectionStrategy,
@@ -21,6 +22,8 @@ import { MatInputModule } from '@angular/material/input';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSelectModule } from '@angular/material/select';
 import { MatTableModule } from '@angular/material/table';
+
+import { PagedTableComponent } from '../../shared/table-pagination/paged-table.component';
 
 import {
   BILLING_DOCUMENT_STATUSES,
@@ -52,6 +55,7 @@ type StatusFilter = 'ALL' | BillingDocumentStatus;
   selector: 'app-document-list',
   standalone: true,
   imports: [
+    TranslatePipe,
     DatePipe,
     MatButtonModule,
     MatCardModule,
@@ -61,6 +65,7 @@ type StatusFilter = 'ALL' | BillingDocumentStatus;
     MatProgressSpinnerModule,
     MatSelectModule,
     MatTableModule,
+    PagedTableComponent,
     StatusChipComponent,
   ],
   templateUrl: './document-list.component.html',

@@ -1,41 +1,26 @@
 <section class="page">
-  <header class="page__header">
-    <h1 class="page__title">Overview</h1>
-    <p class="page__subtitle">
-      SpotGo Administration Web App — console for the SuperAdmin role.
-    </p>
+  <header class="page__header page__header--actions">
+    <div>
+      <h1 class="page__title">{{ 'Overview' | t }}</h1>
+      <p class="page__subtitle">{{ 'Monitor tenants, accounts, subscriptions, and audit activity.' | t }}</p>
+    </div>
+    <button mat-flat-button type="button" (click)="openClientRegistration()">
+      <mat-icon aria-hidden="true">person_add</mat-icon>
+      <span>{{ 'Register client' | t }}</span>
+    </button>
   </header>
 
-  <mat-card class="panel">
-    <mat-card-header>
-      <mat-icon mat-card-avatar aria-hidden="true">verified_user</mat-icon>
-      <mat-card-title>Welcome</mat-card-title>
-    </mat-card-header>
-
-    <mat-card-content>
-      <p>
-        This console lets a <strong>SuperAdmin</strong> register B2B clients (Tenants),
-        provision Parking Admin accounts, review audit entries and consult the B2B billing
-        of SpotGo. It is deliberately <em>not</em> a public sign-up channel: every account
-        is provisioned internally.
-      </p>
-      <p>The navigation on the left lists every module of the console.</p>
-    </mat-card-content>
-  </mat-card>
-
-  <section class="snapshot" aria-labelledby="snapshot-title">
-    <h2 id="snapshot-title" class="snapshot__title">Platform snapshot</h2>
-
+  <section [attr.aria-label]="'Platform metrics' | t">
     @if (loading()) {
-      <div class="snapshot__state" role="status">
+      <div class="view-state view-state--panel" role="status">
         <mat-spinner diameter="40" />
-        <p>Loading the platform snapshot…</p>
+        <p>{{ 'Loading the overview…' | t }}</p>
       </div>
     } @else if (error(); as message) {
-      <div class="snapshot__state snapshot__state--error" role="alert">
+      <div class="view-state view-state--panel view-state--error" role="alert">
         <mat-icon aria-hidden="true">error_outline</mat-icon>
-        <p>{{ message }}</p>
-        <button mat-stroked-button type="button" (click)="reload()">Retry</button>
+        <p>{{ (message) | t }}</p>
+        <button mat-stroked-button type="button" (click)="reload()">{{ 'Retry' | t }}</button>
       </div>
     } @else {
       <div class="snapshot__grid">
@@ -43,21 +28,73 @@
           <mat-card class="kpi">
             <mat-card-header>
               <mat-icon mat-card-avatar aria-hidden="true">{{ group.icon }}</mat-icon>
-              <mat-card-title>{{ group.title }}</mat-card-title>
+              <mat-card-title>{{ (group.title) | t }}</mat-card-title>
             </mat-card-header>
             <mat-card-content>
               <dl class="kpi__tiles">
                 @for (tile of group.tiles; track tile.label) {
                   <div class="kpi__tile">
-                    <dt class="kpi__label">{{ tile.label }}</dt>
-                    <dd class="kpi__value">{{ tile.value }}</dd>
+                    <dt class="kpi__label">{{ (tile.label) | t }}</dt>
+                    <dd class="kpi__value">
+                      @if (tile.timestamp) {
+                        <time [attr.datetime]="tile.timestamp">{{ tile.value }}</time>
+                      } @else {
+                        {{ tile.value }}
+                      }
+                    </dd>
                   </div>
                 }
               </dl>
             </mat-card-content>
+            <mat-card-actions>
+              <a mat-button [routerLink]="group.link">
+                {{ ('View ' + group.title.toLowerCase()) | t }}
+                <mat-icon iconPositionEnd aria-hidden="true">arrow_forward</mat-icon>
+              </a>
+            </mat-card-actions>
           </mat-card>
         }
       </div>
+
+      <mat-card class="overview__billing">
+        <mat-card-header>
+          <mat-icon mat-card-avatar aria-hidden="true">payments</mat-icon>
+          <mat-card-title>{{ 'Billing overview' | t }}</mat-card-title>
+          <mat-card-subtitle>{{ 'All time' | t }}</mat-card-subtitle>
+        </mat-card-header>
+
+        <mat-card-content>
+          @if (billing(); as totals) {
+            <dl class="overview__billing-totals">
+              <div>
+                <dt class="kpi__label">{{ 'Approved payments' | t }}</dt>
+                <dd class="kpi__value">{{ money(totals.approvedPayments, totals.currency) }}</dd>
+              </div>
+              <div>
+                <dt class="kpi__label">{{ 'Completed refunds' | t }}</dt>
+                <dd class="kpi__value">{{ money(totals.completedRefunds, totals.currency) }}</dd>
+              </div>
+              <div>
+                <dt class="kpi__label">{{ 'Net collections' | t }}</dt>
+                <dd class="kpi__value">{{ money(totals.netCollections, totals.currency) }}</dd>
+              </div>
+              <div>
+                <dt class="kpi__label">{{ 'Outstanding balances' | t }}</dt>
+                <dd class="kpi__value">{{ money(totals.outstandingBalances, totals.currency) }}</dd>
+              </div>
+            </dl>
+          } @else {
+            <p class="overview__empty">{{ 'Billing totals could not be loaded.' | t }}</p>
+          }
+        </mat-card-content>
+
+        <mat-card-actions align="end">
+          <a mat-button routerLink="/billing/subscriptions">
+            {{ 'View billing' | t }}
+            <mat-icon iconPositionEnd aria-hidden="true">arrow_forward</mat-icon>
+          </a>
+        </mat-card-actions>
+      </mat-card>
     }
   </section>
 </section>

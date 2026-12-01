@@ -2,53 +2,25 @@
   display: block;
 }
 
-.provision {
-  max-width: 880px;
-}
-
 .provision__form {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  padding-top: 16px;
-  max-width: 640px;
+  gap: 16px;
+
+  mat-form-field {
+    min-width: 0;
+    width: 100%;
+  }
+
+  mat-error {
+    padding-top: 4px;
+  }
 }
 
 .provision__row {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
   gap: 16px;
-  flex-wrap: wrap;
-
-  mat-form-field {
-    flex: 1 1 220px;
-  }
-}
-
-.provision__actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 8px;
-  margin-top: 16px;
-}
-
-.provision__success {
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
-  margin: 16px 0 0;
-  padding: 12px;
-  border-radius: 8px;
-  background: var(--mat-sys-tertiary-container);
-  color: var(--mat-sys-on-tertiary-container);
-  font-size: 0.938rem;
-  line-height: 1.5;
-
-  mat-icon {
-    flex-shrink: 0;
-    font-size: 20px;
-    width: 20px;
-    height: 20px;
-  }
 }
 
 .provision__hint {
@@ -64,7 +36,7 @@
   margin-top: 16px;
   padding: 16px;
   border: 1px dashed var(--mat-sys-outline);
-  border-radius: 8px;
+  border-radius: var(--spotgo-control-radius);
   background: var(--mat-sys-surface-container-low);
 
   code {
@@ -81,48 +53,4 @@
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--mat-sys-on-surface-variant);
-}
-
-.provision__alert {
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
-  margin: 8px 0 0;
-  padding: 12px;
-  border-radius: 8px;
-  background: var(--mat-sys-error-container);
-  color: var(--mat-sys-on-error-container);
-  font-size: 0.875rem;
-  line-height: 1.4;
-
-  mat-icon {
-    flex-shrink: 0;
-    font-size: 20px;
-    width: 20px;
-    height: 20px;
-  }
-}
-
-.provision__state {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 12px;
-  padding: 40px 16px;
-  text-align: center;
-  color: var(--mat-sys-on-surface-variant);
-
-  mat-icon {
-    font-size: 32px;
-    width: 32px;
-    height: 32px;
-  }
-
-  p {
-    margin: 0;
-  }
-}
-
-.provision__state--error {
-  color: var(--mat-sys-error);
 }

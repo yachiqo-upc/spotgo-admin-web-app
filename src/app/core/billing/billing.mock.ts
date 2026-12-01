@@ -6,6 +6,9 @@ import { MOCK_ROUTES } from '../api/mock-api.interceptor';
 import { failure, fixtureId, guardedBySuperAdmin, ok } from '../api/mock-http';
 import {
   BillingDocumentView,
+  BillingSummary,
+  DriverPlanPrices,
+  DriverSubscriptionPlan,
   OutstandingBalanceView,
   ParkingSpotView,
   ParkingZoneView,
@@ -13,6 +16,8 @@ import {
   PlanSnapshot,
   SubscriptionPlan,
   SubscriptionView,
+  TENANT_MONTHLY_PLAN_CODE,
+  TenantPlanPrices,
 } from './billing.models';
 
 /** Resource groups of `fixtureId`, so every mock id is unique and readable. */
@@ -31,7 +36,13 @@ const CURRENCY = 'PEN';
 const IGV_RATE = 0.18;
 
 /** Plan codes and periods are seeded assumptions; only the prices come from the docs. */
-const PLANS: readonly SubscriptionPlan[] = [
+let tenantPlan = catalogPlan(TENANT_MONTHLY_PLAN_CODE, 1);
+const driverPlans: DriverSubscriptionPlan[] = [
+  { code: 'DRIVER_MONTHLY', billing_period_months: 1, price: 15, discount_percent: 10 },
+  { code: 'DRIVER_ANNUAL', billing_period_months: 12, price: 160, discount_percent: 15 },
+];
+
+const HISTORICAL_PLANS: readonly SubscriptionPlan[] = [
   catalogPlan('MONTHLY', 1),
   catalogPlan('QUARTERLY', 3),
   catalogPlan('ANNUAL', 12),
@@ -71,9 +82,9 @@ const BALANCES: readonly OutstandingBalanceView[] = [
   {
     balanceId: fixtureId(GROUP.balance, 1),
     tenantId: CALLAO,
-    subscriptionId: fixtureId(GROUP.subscription, 5),
+    chargeId: fixtureId(GROUP.balance, 2),
     amount: monthlyAmount(12),
-    currency: CURRENCY,
+    status: 'OPEN',
     dueAt: '2026-06-02T00:00:00.000Z',
   },
 ];
@@ -84,7 +95,7 @@ let registered = false;
  * Registers the B2B billing routes of the documented REST contract into the
  * mock API registry. Idempotent, so it is safe to call from `app.config.ts`.
  *
- * Every route is SUPER_ADMIN only and read-only (query mode, US22). More
+ * Every route is SUPER_ADMIN only. More
  * specific patterns come before the generic ones.
  */
 export function registerBillingMocks(): void {
@@ -95,14 +106,61 @@ export function registerBillingMocks(): void {
 
   MOCK_ROUTES.push(
     {
+      method: 'PUT',
+      pattern: /\/subscriptions\/plans\/DRIVER_(MONTHLY|ANNUAL)$/,
+      handle: (request) => guardedBySuperAdmin(request, () => {
+        const index = driverPlans.findIndex((plan) => request.url.endsWith('/' + plan.code));
+        const { price, discountPercent } = (request.body ?? {}) as Partial<DriverPlanPrices>;
+        if (typeof price !== 'number' || !/^\d+(?:\.\d{1,2})?$/.test(String(price)) ||
+            price < 0.01 || price > 9_999_999_999.99 || typeof discountPercent !== 'number' ||
+            !Number.isInteger(discountPercent) || discountPercent < 0 || discountPercent > 100) {
+          return failure(400, 'VALIDATION_ERROR', 'The plan prices are invalid.');
+        }
+        const updated = { ...driverPlans[index], price, discount_percent: discountPercent };
+        driverPlans[index] = updated;
+        return ok<DriverSubscriptionPlan>(updated);
+      }),
+    },
+    {
+      method: 'PUT',
+      pattern: /\/subscriptions\/plans\/TENANT_MONTHLY$/,
+      handle: (request) => guardedBySuperAdmin(request, () => {
+        const { appUsagePrice, pricePerSpot } = (request.body ?? {}) as Partial<TenantPlanPrices>;
+        if (typeof appUsagePrice !== 'number' || typeof pricePerSpot !== 'number' ||
+            !/^\d+(?:\.\d{1,2})?$/.test(String(appUsagePrice)) ||
+            !/^\d+(?:\.\d{1,2})?$/.test(String(pricePerSpot)) ||
+            appUsagePrice < 0.01 || pricePerSpot < 0 ||
+            appUsagePrice + pricePerSpot * 10000 > 9_999_999_999.99) {
+          return failure(400, 'VALIDATION_ERROR', 'The plan prices are invalid.');
+        }
+        tenantPlan = { ...tenantPlan, app_usage_price: appUsagePrice, price_per_iot_device: pricePerSpot };
+        return ok<SubscriptionPlan>(tenantPlan);
+      }),
+    },
+    {
       method: 'GET',
-      pattern: /\/subscriptions\/plans\/[^/]+\/quote$/,
+      pattern: /\/billing-summary$/,
+      handle: (r) => guardedBySuperAdmin(r, () => {
+        const approvedPayments = DOCUMENTS.filter((document) => document.status === 'ISSUED')
+          .reduce((total, document) => total + Number(document.taxData['total']), 0);
+        return ok<BillingSummary>({
+          currency: CURRENCY,
+          approvedPayments,
+          completedRefunds: 0,
+          netCollections: approvedPayments,
+          outstandingBalances: BALANCES.reduce((total, balance) => total + balance.amount, 0),
+        });
+      }),
+    },
+    {
+      method: 'GET',
+      pattern: /\/subscriptions\/plans\/[^/]+\/estimate$/,
       handle: (r) => guardedBySuperAdmin(r, () => quotePlan(r)),
     },
     {
       method: 'GET',
       pattern: /\/subscriptions\/plans$/,
-      handle: (r) => guardedBySuperAdmin(r, () => ok<SubscriptionPlan[]>([...PLANS])),
+      handle: (r) => guardedBySuperAdmin(r, () => ok([...driverPlans, tenantPlan])),
     },
     {
       method: 'GET',
@@ -111,7 +169,7 @@ export function registerBillingMocks(): void {
     },
     {
       method: 'GET',
-      pattern: /\/billing-documents$/,
+      pattern: /\/billing-documents\/all$/,
       handle: (r) => guardedBySuperAdmin(r, () => ok<BillingDocumentView[]>([...DOCUMENTS])),
     },
     {
@@ -127,7 +185,7 @@ export function registerBillingMocks(): void {
     {
       method: 'GET',
       pattern: /\/parking-spots$/,
-      handle: (r) => guardedBySuperAdmin(r, () => ok<ParkingSpotView[]>(spotsOf(r.params.get('tenantId')))),
+      handle: (r) => guardedBySuperAdmin(r, () => ok<ParkingSpotView[]>(spotsOf(r.params.get('zoneId')))),
     },
   );
 }
@@ -137,9 +195,9 @@ export function registerBillingMocks(): void {
 /* ------------------------------------------------------------------------- */
 
 function quotePlan(request: HttpRequest<unknown>): Observable<HttpEvent<unknown>> {
-  const code = decodeURIComponent(/\/plans\/([^/?]+)\/quote/.exec(request.url)?.[1] ?? '');
-  const plan = PLANS.find((entry) => entry.code === code);
-  if (!plan) {
+  const code = decodeURIComponent(/\/plans\/([^/?]+)\/estimate/.exec(request.url)?.[1] ?? '');
+  const plan = tenantPlan;
+  if (code !== plan.code) {
     return failure(404, 'PLAN_NOT_FOUND', 'The plan does not exist.');
   }
 
@@ -185,7 +243,7 @@ function subscription(
   end: string,
   status: SubscriptionView['status'],
 ): SubscriptionView {
-  const plan = PLANS.find((entry) => entry.code === planCode) as SubscriptionPlan;
+  const plan = HISTORICAL_PLANS.find((entry) => entry.code === planCode) as SubscriptionPlan;
   const snapshot: PlanSnapshot = { ...plan, parking_spot_count: parkingSpotCount };
   return {
     subscriptionId: fixtureId(GROUP.subscription, n),
@@ -250,9 +308,8 @@ function zonesOf(tenantId: string | null): ParkingZoneView[] {
     );
 }
 
-function spotsOf(tenantId: string | null): ParkingSpotView[] {
+function spotsOf(zoneId: string | null): ParkingSpotView[] {
   return Object.entries(FACILITIES)
-    .filter(([id]) => !tenantId || id === tenantId)
     .flatMap(([id, facility]) => {
       const perZone = Math.ceil(facility.spots / facility.zones.length);
       return Array.from({ length: facility.spots }, (_, index): ParkingSpotView => {
@@ -260,11 +317,11 @@ function spotsOf(tenantId: string | null): ParkingSpotView[] {
         return {
           spotId: fixtureId(GROUP.spot, tenantNumber(id) * 1000 + index + 1),
           zoneId: fixtureId(GROUP.zone, tenantNumber(id) * 10 + zoneIndex + 1),
-          tenantId: id,
-          label: `${facility.zones[zoneIndex].charAt(0)}${zoneIndex + 1}-${String((index % perZone) + 1).padStart(2, '0')}`,
+          code: `${facility.zones[zoneIndex].charAt(0)}${zoneIndex + 1}-${String((index % perZone) + 1).padStart(2, '0')}`,
         };
       });
-    });
+    })
+    .filter((spot) => spot.zoneId === zoneId);
 }
 
 /** Trailing number of a seeded Tenant id (`…0101` → 101). */

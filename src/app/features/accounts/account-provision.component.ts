@@ -1,13 +1,15 @@
+import { LanguageService } from '../../core/i18n/language.service';
+import { TranslatePipe } from '../../core/i18n/translate.pipe';
 import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { RouterLink } from '@angular/router';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { confirmDiscardOnClose } from '../../shared/confirm-dialog/confirm-discard-on-close';
 
 import { MatButtonModule } from '@angular/material/button';
-import { MatCardModule } from '@angular/material/card';
+import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
-import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSelectModule } from '@angular/material/select';
 
@@ -25,7 +27,7 @@ type ProvisionField = 'firstName' | 'lastName' | 'email' | 'phone' | 'tenantId';
 /**
  * US15: provisions a Parking Admin account bound to a single active Tenant.
  *
- * The backend creates the account (PENDING), its only role assignment and its
+ * The backend creates the account, its only role assignment and its
  * profile, then emails a setup code. Scenario 2 (incomplete data, inactive
  * Tenant, duplicated identity) is covered by the field validators, by listing
  * only active Tenants and by the backend error causes shown on submit.
@@ -34,14 +36,14 @@ type ProvisionField = 'firstName' | 'lastName' | 'email' | 'phone' | 'tenantId';
   selector: 'app-account-provision',
   standalone: true,
   imports: [
+    TranslatePipe,
     RouterLink,
     ReactiveFormsModule,
     MatButtonModule,
-    MatCardModule,
+    MatDialogModule,
     MatFormFieldModule,
     MatIconModule,
     MatInputModule,
-    MatProgressBarModule,
     MatProgressSpinnerModule,
     MatSelectModule,
   ],
@@ -50,8 +52,12 @@ type ProvisionField = 'firstName' | 'lastName' | 'email' | 'phone' | 'tenantId';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AccountProvisionComponent implements OnInit {
+  private readonly i18n = inject(LanguageService);
   private readonly fb = inject(FormBuilder);
-  private readonly route = inject(ActivatedRoute);
+  private readonly data = inject<{ tenantId?: string }>(MAT_DIALOG_DATA, { optional: true });
+  private readonly dialogRef = inject(MatDialogRef<AccountProvisionComponent, 'open-account'>);
+
+  readonly hasProvisioned = signal(false);
   private readonly accountsService = inject(AccountsService);
   private readonly tenantsService = inject(TenantsService);
 
@@ -73,14 +79,19 @@ export class AccountProvisionComponent implements OnInit {
     tenantId: ['', [Validators.required]],
   });
 
+  readonly cancel = confirmDiscardOnClose(
+    this.dialogRef,
+    () => !this.result() && this.form.dirty,
+    () => this.submitting(),
+  );
+
   ngOnInit(): void {
     this.tenantsService.list().subscribe({
       next: (tenants) => {
         this.tenants.set(tenants);
         this.loading.set(false);
 
-        // `?tenantId=` preselects the Tenant (only when it is active).
-        const preset = this.route.snapshot.queryParamMap.get('tenantId');
+        const preset = this.data?.tenantId;
         if (preset && this.activeTenants().some((tenant) => tenant.tenantId === preset)) {
           this.form.controls.tenantId.setValue(preset);
         }
@@ -99,6 +110,7 @@ export class AccountProvisionComponent implements OnInit {
   }
 
   submit(): void {
+    if (this.submitting() || this.result()) return;
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       this.submitError.set('Complete every mandatory field before submitting.');
@@ -111,9 +123,10 @@ export class AccountProvisionComponent implements OnInit {
     this.accountsService.provisionParkingAdmin(this.buildRequest()).subscribe({
       next: (result) => {
         this.submitting.set(false);
+        this.hasProvisioned.set(true);
         this.result.set(result);
       },
-      error: (err: { status?: number; error?: { code?: string } }) => {
+      error: (err: { status?: number; error?: { code?: string; message?: string } }) => {
         this.submitting.set(false);
         this.submitError.set(accountErrorMessage(err));
       },
@@ -122,7 +135,8 @@ export class AccountProvisionComponent implements OnInit {
 
   /** Starts over with an empty form after a successful provisioning. */
   provisionAnother(): void {
-    this.form.reset({ firstName: '', lastName: '', email: '', phone: '', tenantId: '' });
+    const tenantId = this.form.controls.tenantId.value;
+    this.form.reset({ firstName: '', lastName: '', email: '', phone: '', tenantId });
     this.result.set(null);
     this.submitError.set(null);
   }
@@ -149,13 +163,13 @@ export class AccountProvisionComponent implements OnInit {
       return '';
     }
     if (errors['required']) {
-      return `${label} is required.`;
+      return this.i18n.translate('{field} is required.', { field: this.i18n.translate(label) });
     }
     if (errors['email']) {
       return 'Enter a valid email address.';
     }
     if (errors['maxlength']) {
-      return `${label} must be at most ${errors['maxlength'].requiredLength} characters.`;
+      return this.i18n.translate('{field} must be at most {limit} characters.', { field: this.i18n.translate(label), limit: errors['maxlength'].requiredLength });
     }
     return '';
   }

@@ -2,14 +2,14 @@
   <header class="page__header">
     <a mat-button type="button" routerLink="/tenants">
       <mat-icon aria-hidden="true">arrow_back</mat-icon>
-      <span>Back to tenants</span>
+      <span>{{ 'Back to tenants' | t }}</span>
     </a>
 
     @if (invitation(); as email) {
-      <p class="tenant__success" role="status">
+      <p class="inline-notice inline-notice--success" role="status">
         <mat-icon aria-hidden="true">check_circle</mat-icon>
         <span>
-          Client registered. The Parking Admin invitation was sent to
+          {{ 'Client registered. The Parking Admin invitation was sent to' | t }}
           <strong>{{ email }}</strong>.
         </span>
       </p>
@@ -20,32 +20,22 @@
         <div>
           <h1 class="page__title">{{ current.name }}</h1>
           <p class="page__subtitle">
-            <span
-              class="tenant__chip"
-              [class.tenant__chip--active]="current.status === 'ACTIVE'"
-              [class.tenant__chip--suspended]="current.status === 'SUSPENDED'"
-            >
-              {{ current.status }}
-            </span>
+            <app-status-chip [label]="(current.status) | t" [tone]="current.status === 'ACTIVE' ? 'success' : 'danger'" />
             <code class="tenant__id">{{ current.tenantId }}</code>
           </p>
         </div>
 
         <div class="tenant__actions">
           @if (current.status === 'ACTIVE') {
-            <a
-              mat-stroked-button
-              routerLink="/accounts/provision"
-              [queryParams]="{ tenantId: current.tenantId }"
-            >
+            <button mat-flat-button color="primary" type="button" (click)="openParkingAdminProvision(current.tenantId)">
               <mat-icon aria-hidden="true">admin_panel_settings</mat-icon>
-              <span>Add Parking Admin</span>
-            </a>
+              <span>{{ 'Add Parking Admin' | t }}</span>
+            </button>
           }
-          <a mat-stroked-button [routerLink]="['/tenants', current.tenantId, 'edit']">
+          <button mat-flat-button color="primary" type="button" (click)="openEdit(current)" [disabled]="changingStatus()">
             <mat-icon aria-hidden="true">edit</mat-icon>
-            <span>Edit</span>
-          </a>
+            <span>{{ 'Edit' | t }}</span>
+          </button>
           <button
             mat-flat-button
             type="button"
@@ -53,7 +43,7 @@
             (click)="toggleStatus()"
           >
             <mat-icon aria-hidden="true">{{ current.status === 'ACTIVE' ? 'pause_circle' : 'play_circle' }}</mat-icon>
-            <span>{{ current.status === 'ACTIVE' ? 'Suspend' : 'Activate' }}</span>
+            <span>{{ (current.status === 'ACTIVE' ? 'Suspend' : 'Activate') | t }}</span>
           </button>
         </div>
       </div>
@@ -61,40 +51,44 @@
   </header>
 
   @if (loading()) {
-    <div class="tenant__state" role="status">
+    <div class="view-state" role="status">
       <mat-spinner diameter="40" />
-      <p>Loading tenant…</p>
+      <p>{{ 'Loading tenant…' | t }}</p>
     </div>
   } @else if (error(); as message) {
-    <div class="tenant__state tenant__state--error" role="alert">
+    <div class="view-state view-state--error" role="alert">
       <mat-icon aria-hidden="true">error_outline</mat-icon>
-      <p>{{ message }}</p>
-      <button mat-stroked-button type="button" (click)="retry()">Retry</button>
+      <p>{{ (message) | t }}</p>
+      <button mat-stroked-button type="button" (click)="retry()">{{ 'Retry' | t }}</button>
     </div>
   } @else if (tenant(); as current) {
     <div class="tenant__grid">
       <mat-card class="panel">
         <mat-card-header>
           <mat-icon mat-card-avatar aria-hidden="true">business</mat-icon>
-          <mat-card-title>Company</mat-card-title>
+          <mat-card-title>{{ 'Company' | t }}</mat-card-title>
         </mat-card-header>
         <mat-card-content>
           <dl class="tenant__fields">
             <div>
-              <dt>Legal name</dt>
+              <dt>{{ 'Legal name' | t }}</dt>
               <dd>{{ current.name }}</dd>
             </div>
             <div>
-              <dt>Status</dt>
-              <dd>{{ current.status }}</dd>
+              <dt>RUC</dt>
+              <dd>{{ current.ruc ?? '—' }}</dd>
             </div>
             <div>
-              <dt>Created</dt>
-              <dd>{{ current.createdAt ?? '—' }}</dd>
+              <dt>{{ 'Status' | t }}</dt>
+              <dd>{{ (current.status) | t }}</dd>
             </div>
             <div>
-              <dt>Last update</dt>
-              <dd>{{ current.updatedAt ?? '—' }}</dd>
+              <dt>{{ 'Created' | t }}</dt>
+              <dd>{{ (current.createdAt | date: 'medium' : undefined : ('en-US' | t)) ?? '—' }}</dd>
+            </div>
+            <div>
+              <dt>{{ 'Last update' | t }}</dt>
+              <dd>{{ (current.updatedAt | date: 'medium' : undefined : ('en-US' | t)) ?? '—' }}</dd>
             </div>
           </dl>
         </mat-card-content>
@@ -103,17 +97,16 @@
       <mat-card class="panel">
         <mat-card-header>
           <mat-icon mat-card-avatar aria-hidden="true">local_parking</mat-icon>
-          <mat-card-title>Parking facility</mat-card-title>
-          <mat-card-subtitle>One facility per Tenant</mat-card-subtitle>
+          <mat-card-title>{{ 'Parking facility' | t }}</mat-card-title>
         </mat-card-header>
         <mat-card-content>
           <dl class="tenant__fields">
             <div>
-              <dt>Address</dt>
+              <dt>{{ 'Address' | t }}</dt>
               <dd>{{ current.address }}</dd>
             </div>
             <div>
-              <dt>Coordinates</dt>
+              <dt>{{ 'Coordinates' | t }}</dt>
               <dd>
                 <code>{{ current.coordinates.latitude }}, {{ current.coordinates.longitude }}</code>
               </dd>
@@ -125,20 +118,20 @@
       <mat-card class="panel">
         <mat-card-header>
           <mat-icon mat-card-avatar aria-hidden="true">contact_mail</mat-icon>
-          <mat-card-title>Contact</mat-card-title>
+          <mat-card-title>{{ 'Contact' | t }}</mat-card-title>
         </mat-card-header>
         <mat-card-content>
           <dl class="tenant__fields">
             <div>
-              <dt>Email</dt>
+              <dt>{{ 'Email' | t }}</dt>
               <dd>{{ current.contactData.email ?? '—' }}</dd>
             </div>
             <div>
-              <dt>Phone</dt>
+              <dt>{{ 'Phone' | t }}</dt>
               <dd>{{ current.contactData.phone ?? '—' }}</dd>
             </div>
             <div>
-              <dt>Website</dt>
+              <dt>{{ 'Website' | t }}</dt>
               <dd>{{ current.contactData.website ?? '—' }}</dd>
             </div>
           </dl>
@@ -148,40 +141,39 @@
       <mat-card class="panel tenant__rules">
         <mat-card-header>
           <mat-icon mat-card-avatar aria-hidden="true">tune</mat-icon>
-          <mat-card-title>Operating rules</mat-card-title>
-          <mat-card-subtitle>Stored in the `rules` JSONB of the Tenant</mat-card-subtitle>
+          <mat-card-title>{{ 'Operating rules' | t }}</mat-card-title>
         </mat-card-header>
         <mat-card-content>
           <dl class="tenant__fields">
             <div>
-              <dt>Tariff period</dt>
-              <dd>{{ current.rules.tariff_rules.period_minutes }} minutes</dd>
+              <dt>{{ 'Tariff period' | t }}</dt>
+              <dd>{{ current.rules.tariff_rules.period_minutes }} {{ 'minutes' | t }}</dd>
             </div>
             <div>
-              <dt>Price per period</dt>
-              <dd>S/ {{ current.rules.tariff_rules.price_per_period.toFixed(2) }}</dd>
+              <dt>{{ 'Price per period' | t }}</dt>
+              <dd>S/. {{ current.rules.tariff_rules.price_per_period.toFixed(2) }}</dd>
             </div>
             <div>
-              <dt>Overstay tolerance</dt>
-              <dd>{{ current.rules.overstay_tolerance_minutes }} minutes</dd>
+              <dt>{{ 'Overstay tolerance' | t }}</dt>
+              <dd>{{ current.rules.overstay_tolerance_minutes ?? 5 }} {{ 'minutes' | t }}</dd>
             </div>
             <div>
-              <dt>Hold duration</dt>
-              <dd>{{ current.rules.lock_duration_minutes }} minutes</dd>
+              <dt>{{ 'Hold duration' | t }}</dt>
+              <dd>{{ current.rules.lock_duration_minutes ?? 10 }} {{ 'minutes' | t }}</dd>
             </div>
           </dl>
 
-          @if (current.rules.coexistence_rules.length > 0) {
-            <h3 class="tenant__subtitle">Coexistence rules</h3>
+          @if ((current.rules.coexistence_rules ?? []).length > 0) {
+            <h3 class="tenant__subtitle">{{ 'Coexistence rules' | t }}</h3>
             <ul class="tenant__list">
-              @for (rule of current.rules.coexistence_rules; track rule) {
+              @for (rule of current.rules.coexistence_rules; track $index) {
                 <li>{{ rule }}</li>
               }
             </ul>
           }
 
           <details class="tenant__json">
-            <summary>Raw rules JSON</summary>
+            <summary>{{ 'Raw rules JSON' | t }}</summary>
             <pre>{{ rulesJson() }}</pre>
           </details>
         </mat-card-content>

@@ -37,16 +37,17 @@ export interface TariffRules {
  */
 export interface TenantRules {
   readonly tariff_rules: TariffRules;
-  readonly overstay_tolerance_minutes: number;
-  readonly lock_duration_minutes: number;
+  readonly overstay_tolerance_minutes?: number;
+  readonly lock_duration_minutes?: number;
   readonly allocation_rules?: Record<string, unknown>;
-  readonly coexistence_rules: readonly string[];
+  readonly coexistence_rules?: readonly string[];
 }
 
 /** `GET /tenants` and `GET /tenants/{tenantId}` response item. */
 export interface TenantView {
   readonly tenantId: string;
   readonly name: string;
+  readonly ruc?: string;
   readonly status: TenantStatus;
   readonly address: string;
   readonly coordinates: GeoCoordinates;
@@ -74,6 +75,7 @@ export interface ParkingAdminInput {
  */
 export interface OnboardTenantRequest {
   readonly name: string;
+  readonly ruc: string;
   readonly address: string;
   readonly coordinates: GeoCoordinates;
   readonly contactData: ContactData;
@@ -95,7 +97,7 @@ export interface OnboardTenantResult {
 }
 
 /** `POST /tenants` request body — Tenant without its Parking Admin. */
-export type CreateTenantRequest = Omit<TenantView, 'tenantId' | 'status' | 'createdAt' | 'updatedAt'>;
+export type CreateTenantRequest = Omit<TenantView, 'tenantId' | 'status' | 'createdAt' | 'updatedAt' | 'ruc'>;
 
 /** `PUT /tenants/{tenantId}` request body — full update of a Tenant. */
-export type UpdateTenantRequest = CreateTenantRequest & { readonly status?: TenantStatus };
+export type UpdateTenantRequest = CreateTenantRequest & { readonly status: TenantStatus };

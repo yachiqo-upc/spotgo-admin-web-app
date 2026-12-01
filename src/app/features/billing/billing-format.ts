@@ -1,3 +1,4 @@
+import { formatNumber } from '@angular/common';
 import { ChipTone } from '../../shared/status-chip/status-chip.component';
 import {
   BillingDocumentStatus,
@@ -7,15 +8,13 @@ import {
   SubscriptionStatus,
 } from '../../core/billing/billing.models';
 
-const AMOUNT_FORMAT = new Intl.NumberFormat('en-US', {
-  minimumFractionDigits: 2,
-  maximumFractionDigits: 2,
-});
+/** Display the configured currency as used in the administration console. */
+export function currencyLabel(currency: string): string {
+  return currency === 'PEN' ? 'S/.' : currency;
+}
 
-/** `1234.5` → `S/ 1,234.50` (Peruvian soles); other currencies fall back to their ISO code. */
-export function formatMoney(amount: number, currency = 'PEN'): string {
-  const text = AMOUNT_FORMAT.format(amount);
-  return currency === 'PEN' ? `S/ ${text}` : `${currency} ${text}`;
+export function formatMoney(amount: number, currency = 'PEN', locale = 'en-US'): string {
+  return `${currencyLabel(currency)} ${formatNumber(amount, locale, '1.2-2')}`;
 }
 
 /** Chip tone of a `SubscriptionStatus`. */

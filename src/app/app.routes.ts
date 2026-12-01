@@ -13,6 +13,12 @@ import { ShellComponent } from './core/layout/shell.component';
  */
 export const routes: Routes = [
   {
+    path: 'set-password',
+    title: 'SpotGo Administration · Set password',
+    canActivate: [guestGuard],
+    loadComponent: () => import('./features/auth/set-password.component').then((m) => m.SetPasswordComponent),
+  },
+  {
     path: 'sign-in',
     canActivate: [guestGuard],
     title: 'SpotGo Administration · Sign in',
@@ -38,18 +44,9 @@ export const routes: Routes = [
           import('./features/tenants/tenant-list.component').then((m) => m.TenantListComponent),
       },
       {
-        path: 'tenants/onboard',
-        title: 'SpotGo Administration · Register client',
-        loadComponent: () =>
-          import('./features/tenants/tenant-onboard.component').then(
-            (m) => m.TenantOnboardComponent,
-          ),
-      },
-      {
         path: 'tenants/:tenantId/edit',
-        title: 'SpotGo Administration · Edit tenant',
-        loadComponent: () =>
-          import('./features/tenants/tenant-edit.component').then((m) => m.TenantEditComponent),
+        redirectTo: 'tenants/:tenantId',
+        pathMatch: 'full',
       },
       {
         path: 'tenants/:tenantId',
@@ -64,14 +61,6 @@ export const routes: Routes = [
         title: 'SpotGo Administration · Accounts',
         loadComponent: () =>
           import('./features/accounts/account-list.component').then((m) => m.AccountListComponent),
-      },
-      {
-        path: 'accounts/provision',
-        title: 'SpotGo Administration · Provision Parking Admin',
-        loadComponent: () =>
-          import('./features/accounts/account-provision.component').then(
-            (m) => m.AccountProvisionComponent,
-          ),
       },
       {
         path: 'accounts/:accountId',

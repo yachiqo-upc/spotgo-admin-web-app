@@ -3,20 +3,22 @@
 }
 
 .signin {
+  box-sizing: border-box;
   display: flex;
   align-items: center;
   justify-content: center;
   min-height: 100vh;
   min-height: 100dvh;
-  padding: 24px;
+  padding: clamp(16px, 5vw, 32px);
   background:
-    radial-gradient(1200px 640px at 50% -15%, rgba(255, 216, 77, 0.1), transparent 62%),
+    radial-gradient(720px 460px at 50% 0%, rgba(255, 216, 77, 0.07), transparent 75%),
     var(--mat-sys-surface);
 }
 
 .signin__inner {
   width: 100%;
   max-width: 420px;
+  --signin-card-padding: clamp(20px, 5vw, 28px);
 }
 
 /* --- Brand ---------------------------------------------------------------- */
@@ -33,6 +35,7 @@
   width: 40px;
   height: 40px;
   object-fit: contain;
+  border-radius: var(--spotgo-logo-radius);
 }
 
 .signin__wordmark {
@@ -50,46 +53,79 @@
 
 .signin__card {
   background: var(--mat-sys-surface-container);
+  border: 1px solid var(--mat-sys-outline-variant);
+  box-shadow: 0 16px 48px rgb(0 0 0 / 24%);
 }
 
-.signin__hint {
-  margin: 0 0 16px;
-  color: var(--mat-sys-on-surface-variant);
-  font-size: 0.875rem;
-  line-height: 1.5;
+.signin__card mat-card-header {
+  justify-content: center;
+  text-align: center;
+  padding: var(--signin-card-padding) var(--signin-card-padding) 0;
+}
+
+.signin__card mat-card-content {
+  padding: 0 var(--signin-card-padding) var(--signin-card-padding);
+}
+
+.signin__card mat-card-content:first-child {
+  padding-top: var(--signin-card-padding);
+}
+
+.signin__title {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.signin__card mat-card-subtitle {
+  margin-top: 6px;
+}
+
+.signin__recovery {
+  display: flex;
+  justify-content: center;
+  margin-top: 12px;
+
+  a {
+    text-align: center;
+    white-space: normal;
+  }
 }
 
 .signin__form {
   display: flex;
   flex-direction: column;
-}
+  gap: 16px;
 
-.signin__alert {
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
-  margin: 0 0 16px;
-  padding: 12px;
-  border-radius: 8px;
-  background: var(--mat-sys-error-container);
-  color: var(--mat-sys-on-error-container);
-  font-size: 0.875rem;
-  line-height: 1.4;
-
-  mat-icon {
-    flex-shrink: 0;
-    font-size: 20px;
-    width: 20px;
-    height: 20px;
+  mat-error {
+    padding-top: 4px;
   }
 }
 
+.signin__card mat-card-header + mat-card-content .signin__form,
+.signin__form--setup {
+  margin-top: 20px;
+}
+
+.signin__back {
+  margin-top: 12px;
+}
+
+.signin__password-toggle {
+  margin-inline-end: 6px;
+}
+
 .signin__submit {
-  display: flex;
+  min-height: 46px;
+}
+
+.signin__submit-progress {
+  display: inline-flex;
   align-items: center;
-  justify-content: center;
   gap: 8px;
-  min-height: 44px;
+  vertical-align: middle;
+  color: var(--mat-sys-on-surface-variant);
 }
 
 /* --- Seeded accounts ------------------------------------------------------ */

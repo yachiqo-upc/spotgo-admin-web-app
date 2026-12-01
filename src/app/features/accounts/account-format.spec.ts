@@ -45,6 +45,16 @@ describe('account format helpers', () => {
     });
   });
 
+  it('shows readable labels for API actions and domain events', () => {
+    expect(humanizeAction('POST /api/v1/accounts/super-admin')).toBe('Invite Super Admin');
+    expect(humanizeAction('PATCH /api/v1/accounts/{accountId}/status')).toBe('Update account status');
+    expect(humanizeAction('PUT /api/v1/parking-spots/{spotId}/operational-status'))
+      .toBe('Update parking spots · operational status');
+    expect(humanizeAction('ROLE_ASSIGNMENT_CHANGE a5f01552-6f34-412d-b60c-b21797eca840'))
+      .toBe('Role assignment change');
+    expect(humanizeAction('parking.configuration.updated')).toBe('Parking configuration updated');
+  });
+
   describe('accountErrorMessage', () => {
     it('prefers the backend error code over the HTTP status', () => {
       expect(accountErrorMessage({ status: 500, error: { code: 'SELF_MODIFICATION' } })).toContain(
@@ -60,6 +70,13 @@ describe('account format helpers', () => {
       expect(accountErrorMessage({ error: { code: 'TENANT_NOT_FOUND' } })).toContain(
         'no longer exists',
       );
+    });
+
+    it('shows the backend reason when a conflict has a message and no code', () => {
+      expect(accountErrorMessage({
+        status: 409,
+        error: { message: 'Email is already registered.' },
+      })).toBe('Email is already registered.');
     });
 
     it('falls back to the HTTP status when there is no known code', () => {

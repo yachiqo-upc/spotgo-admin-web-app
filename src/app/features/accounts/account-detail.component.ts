@@ -1,3 +1,5 @@
+import { LanguageService } from '../../core/i18n/language.service';
+import { TranslatePipe } from '../../core/i18n/translate.pipe';
 import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
@@ -53,6 +55,7 @@ const RECENT_ACTIVITY_SIZE = 5;
   selector: 'app-account-detail',
   standalone: true,
   imports: [
+    TranslatePipe,
     DatePipe,
     RouterLink,
     MatButtonModule,
@@ -68,6 +71,7 @@ const RECENT_ACTIVITY_SIZE = 5;
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AccountDetailComponent implements OnInit {
+  private readonly i18n = inject(LanguageService);
   private readonly route = inject(ActivatedRoute);
   private readonly accountsService = inject(AccountsService);
   private readonly tenantsService = inject(TenantsService);
@@ -179,9 +183,9 @@ export class AccountDetailComponent implements OnInit {
     this.accountsService.changeStatus(account.accountId, status).subscribe({
       next: (updated) => {
         this.account.set(updated);
-        this.finish(`${updated.email} is now ${updated.status}.`);
+        this.finish(this.i18n.translate('{name} is now {status}.', { name: updated.email, status: this.i18n.translate(updated.status) }));
       },
-      error: (err: { status?: number; error?: { code?: string } }) => this.fail(err),
+      error: (err: { status?: number; error?: { code?: string; message?: string } }) => this.fail(err),
     });
   }
 
@@ -190,9 +194,9 @@ export class AccountDetailComponent implements OnInit {
     this.accountsService.assignRole(account.accountId, request).subscribe({
       next: (assignment) => {
         this.assignment.set(assignment);
-        this.finish(`Role of ${account.email} set to ${roleLabel(assignment.roleType)}.`);
+        this.finish(this.i18n.translate('Role of {name} set to {role}.', { name: account.email, role: this.i18n.translate(roleLabel(assignment.roleType)) }));
       },
-      error: (err: { status?: number; error?: { code?: string } }) => this.fail(err),
+      error: (err: { status?: number; error?: { code?: string; message?: string } }) => this.fail(err),
     });
   }
 
@@ -210,12 +214,12 @@ export class AccountDetailComponent implements OnInit {
 
   private done(message: string): void {
     this.busy.set(false);
-    this.snackBar.open(message, 'Dismiss', { duration: 4000 });
+    this.snackBar.open(message, this.i18n.translate('Dismiss'), { duration: 4000, panelClass: 'spotgo-toast--success' });
   }
 
-  private fail(err: { status?: number; error?: { code?: string } }): void {
+  private fail(err: { status?: number; error?: { code?: string; message?: string } }): void {
     this.busy.set(false);
-    this.snackBar.open(accountErrorMessage(err), 'Dismiss', { duration: 6000 });
+    this.snackBar.open(this.i18n.translate(accountErrorMessage(err)), this.i18n.translate('Dismiss'), { duration: 6000, panelClass: 'spotgo-toast--error' });
   }
 
   private fetch() {
