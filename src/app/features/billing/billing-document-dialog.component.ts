@@ -72,6 +72,7 @@ const NUMBER_FORMAT = new Intl.NumberFormat('en-US', {
         </div>
       </dl>
 
+      <p class="doc__empty">{{ 'These documents are simulated for the academic project and have no tax validity before SUNAT.' | t }}</p>
       <h3 class="doc__heading">{{ 'Tax data' | t }}</h3>
       @if (taxEntries.length === 0) {
         <p class="doc__empty">{{ 'This document carries no tax data.' | t }}</p>

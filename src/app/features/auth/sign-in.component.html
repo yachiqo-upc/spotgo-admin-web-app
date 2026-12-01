@@ -75,6 +75,10 @@
             <a mat-button routerLink="/set-password">{{ 'Use a setup or password reset code' | t }}</a>
           </div>
         }
+        <nav class="signin__legal" [attr.aria-label]="'Legal information' | t">
+          <a mat-button href="https://yachiqo-upc.github.io/spotgo-landing/terms/" target="_blank" rel="noopener noreferrer">{{ 'Terms' | t }}</a>
+          <a mat-button href="https://yachiqo-upc.github.io/spotgo-landing/privacy-policy/" target="_blank" rel="noopener noreferrer">{{ 'Privacy Policy' | t }}</a>
+        </nav>
       </mat-card-content>
     </mat-card>
 

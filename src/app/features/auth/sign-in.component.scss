@@ -189,3 +189,10 @@
   line-height: 1.5;
   color: var(--mat-sys-on-surface-variant);
 }
+
+.signin__legal {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-top: 1rem;
+}
